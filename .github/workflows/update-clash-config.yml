@@ -1,0 +1,49 @@
+name: Generate Mihomo Configs and Deploy Worker
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'config/**'
+      - '*.py'
+      - 'core/**'
+      - 'requirements.txt'
+      - 'cloudflare/worker/**'
+      - '.github/workflows/update-clash-config.yml'
+  workflow_dispatch:
+  schedule:
+    # 每天 6:00 北京时间（UTC+8）= UTC 22:00
+    - cron: '0 22 * * *'
+
+concurrency:
+  group: clash-config
+  cancel-in-progress: false
+
+jobs:
+  generate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate platform configs
+        run: python main.py generate
+
+      - name: Sync core and assets to worker
+        run: sh scripts/sync_worker.sh
+
+      - name: Install worker dependencies
+        working-directory: cloudflare/worker/cf-clash-config
+        run: npm ci
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: 'cloudflare/worker/cf-clash-config'

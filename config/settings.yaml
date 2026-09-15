@@ -1,0 +1,24 @@
+# Generator 默认配置文件（CLI 可用 --config 指定其他入口文件）
+# settings 只声明根目录；各组件内部结构是代码约定（根目录定位后不再需要子目录配置）。
+
+# 输出模板：Jinja2 在该模板上输出最终结果（模板本体就是它，改动自动生效；
+# 基础参数默认值在模板内用 | default(...) 声明）
+template: config/template/clash_config.yaml.j2
+
+data:
+  - config/data/platform.yaml
+  - config/data/proxy_provider.yaml
+  - config/data/proxy_group/
+
+# data 列表的合并语义（同键多文件时）：list = 拼接；map = 合并；其余键 = 覆盖
+data_merge:
+  list: [proxy-groups, rules]
+  map: [rule-providers, proxy-providers]
+
+output: output                   # 生成产物目录
+
+# 订阅检查的 UA 依次尝试列表（部分面板只对认识的客户端 UA 返回流量头；clash-verge 优先）
+user_agents:
+  - clash-verge/v2.0.0
+  - mihomo/1.19.18
+  - ClashforWindows/0.20.39

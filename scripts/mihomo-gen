@@ -1,0 +1,5 @@
+#!/bin/sh
+# mihomo-gen CLI 入口（等价 .venv/bin/python3 main.py）
+set -eu
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$SCRIPT_DIR/../.venv/bin/python3" "$SCRIPT_DIR/../main.py" "$@"

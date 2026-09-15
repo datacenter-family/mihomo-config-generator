@@ -1,0 +1,178 @@
+# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
+
+proxy-groups:
+  - name: "💻 [DEV]开发服务"
+    type: fallback
+    interval: 5
+    proxies:
+      - __[DEV][HI]高质量线路
+      - __[DEV][STD]标准线路
+      - __[BACKUP][GLOBAL]全局备用线路
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+
+  - name: __[DEV][HI]高质量线路
+    type: url-test
+    filter: '(?i)(GitHub|GitLab|Docker|HashiCorp|GitBook|StackExchange)'
+
+  - name: __[DEV][STD]标准线路
+    type: url-test
+    filter: '(?i)((香港|Hong[ _-]*Kong|\bHK\b|HKG|台湾|台灣|Taiwan|\bTW\b|TWN|日本|Japan|\bJP\b|JPN|韩国|韓國|Korea|\bKR\b|KOR|新加坡|Singapore|\bSG\b|SGP|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America).*(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)|(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP).*(香港|Hong[ _-]*Kong|\bHK\b|HKG|台湾|台灣|Taiwan|\bTW\b|TWN|日本|Japan|\bJP\b|JPN|韩国|韓國|Korea|\bKR\b|KOR|新加坡|Singapore|\bSG\b|SGP|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America))'
+
+rule-providers:
+  docker_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/docker/docker_domain.yaml
+    path: ./rules/docker_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  docker_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/docker/docker_classical_no_resolve.yaml
+    path: ./rules/docker_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  gitbook_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/gitbook/gitbook_domain.yaml
+    path: ./rules/gitbook_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  gitbook_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/gitbook/gitbook_classical_no_resolve.yaml
+    path: ./rules/gitbook_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  github_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/github/github_domain.yaml
+    path: ./rules/github_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  github_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/github/github_classical_no_resolve.yaml
+    path: ./rules/github_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  gitlab_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/gitlab/gitlab_domain.yaml
+    path: ./rules/gitlab_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  gitlab_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/gitlab/gitlab_classical_no_resolve.yaml
+    path: ./rules/gitlab_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hashicorp_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hashicorp/hashicorp_domain.yaml
+    path: ./rules/hashicorp_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hashicorp_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hashicorp/hashicorp_classical_no_resolve.yaml
+    path: ./rules/hashicorp_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  haveibeenpwned_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/haveibeenpwned/haveibeenpwned_domain.yaml
+    path: ./rules/haveibeenpwned_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  haveibeenpwned_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/haveibeenpwned/haveibeenpwned_classical_no_resolve.yaml
+    path: ./rules/haveibeenpwned_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  stackexchange_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/stackexchange/stackexchange_domain.yaml
+    path: ./rules/stackexchange_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  stackexchange_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/stackexchange/stackexchange_classical_no_resolve.yaml
+    path: ./rules/stackexchange_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+rules:
+  - 'RULE-SET,docker_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,docker_classical,💻 [DEV]开发服务'
+  - 'RULE-SET,gitbook_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,gitbook_classical,💻 [DEV]开发服务'
+  - 'RULE-SET,github_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,github_classical,💻 [DEV]开发服务'
+  - 'RULE-SET,gitlab_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,gitlab_classical,💻 [DEV]开发服务'
+  - 'RULE-SET,hashicorp_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,hashicorp_classical,💻 [DEV]开发服务'
+  - 'RULE-SET,haveibeenpwned_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,haveibeenpwned_classical,💻 [DEV]开发服务'
+  - 'RULE-SET,stackexchange_domain,💻 [DEV]开发服务'
+  - 'RULE-SET,stackexchange_classical,💻 [DEV]开发服务'

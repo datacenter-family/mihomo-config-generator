@@ -1,0 +1,204 @@
+proxy-groups:
+  - name: "🤖 [AI]人工智能服务"
+    type: fallback
+    interval: 5
+    proxies:
+      - __[AI][HI]高质量线路
+      - __[AI][STD]标准线路
+      - __[BACKUP][AI]AI备用线路
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+
+  - name: __[AI][HI]高质量线路
+    type: url-test
+    filter: '(?i)(AI专用|AI專用|人工智能|人工智慧|ChatGPT|OpenAI|Claude|Anthropic|Gemini|Bard|Copilot|Grok|Perplexity|\bAI\b|\bGPT\b|\bLLM\b)'
+
+  - name: __[AI][STD]标准线路
+    type: url-test
+    filter: '(?i)((台湾|台灣|Taiwan|\bTW\b|TWN|日本|Japan|\bJP\b|JPN|韩国|韓國|Korea|\bKR\b|KOR|新加坡|Singapore|\bSG\b|SGP|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America|加拿大|Canada|\bCA\b|CAN|英国|英國|United[ _-]*Kingdom|\bUK\b|GBR|德国|德國|Germany|\bDE\b|DEU|法国|法國|France|\bFR\b|FRA|荷兰|荷蘭|Netherlands|\bNL\b|NLD|澳大利亚|澳大利亞|Australia|\bAU\b|AUS).*(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)|(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP).*(台湾|台灣|Taiwan|\bTW\b|TWN|日本|Japan|\bJP\b|JPN|韩国|韓國|Korea|\bKR\b|KOR|新加坡|Singapore|\bSG\b|SGP|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America|加拿大|Canada|\bCA\b|CAN|英国|英國|United[ _-]*Kingdom|\bUK\b|GBR|德国|德國|Germany|\bDE\b|DEU|法国|法國|France|\bFR\b|FRA|荷兰|荷蘭|Netherlands|\bNL\b|NLD|澳大利亚|澳大利亞|Australia|\bAU\b|AUS))'
+
+  - name: __[BACKUP][AI]AI备用线路
+    type: url-test
+    filter: '(?i)(台湾|台灣|Taiwan|\bTW\b|TWN|日本|Japan|\bJP\b|JPN|韩国|韓國|Korea|\bKR\b|KOR|新加坡|Singapore|\bSG\b|SGP|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America|加拿大|Canada|\bCA\b|CAN|英国|英國|United[ _-]*Kingdom|\bUK\b|GBR|德国|德國|Germany|\bDE\b|DEU|法国|法國|France|\bFR\b|FRA|荷兰|荷蘭|Netherlands|\bNL\b|NLD|澳大利亚|澳大利亞|Australia|\bAU\b|AUS)'
+
+
+rule-providers:
+  ai_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/ai/ai_domain.yaml
+    path: ./rules/ai_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  ai_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/ai/ai_classical_no_resolve.yaml
+    path: ./rules/ai_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  anthropic_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/anthropic/anthropic_domain.yaml
+    path: ./rules/anthropic_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  anthropic_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/anthropic/anthropic_classical_no_resolve.yaml
+    path: ./rules/anthropic_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  bardai_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/bardai/bardai_domain.yaml
+    path: ./rules/bardai_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  bardai_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/bardai/bardai_classical_no_resolve.yaml
+    path: ./rules/bardai_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  civitai_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/civitai/civitai_domain.yaml
+    path: ./rules/civitai_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  civitai_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/civitai/civitai_classical_no_resolve.yaml
+    path: ./rules/civitai_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  claude_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/claude/claude_domain.yaml
+    path: ./rules/claude_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  claude_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/claude/claude_classical_no_resolve.yaml
+    path: ./rules/claude_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  copilot_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/copilot/copilot_domain.yaml
+    path: ./rules/copilot_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  copilot_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/copilot/copilot_classical_no_resolve.yaml
+    path: ./rules/copilot_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  gemini_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/gemini/gemini_domain.yaml
+    path: ./rules/gemini_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  gemini_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/gemini/gemini_classical_no_resolve.yaml
+    path: ./rules/gemini_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  openai_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/openai/openai_domain.yaml
+    path: ./rules/openai_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  openai_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/openai/openai_classical_no_resolve.yaml
+    path: ./rules/openai_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+
+rules:
+  - 'RULE-SET,ai_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,ai_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,anthropic_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,anthropic_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,bardai_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,bardai_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,civitai_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,civitai_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,claude_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,claude_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,copilot_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,copilot_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,gemini_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,gemini_classical,🤖 [AI]人工智能服务'
+  - 'RULE-SET,openai_domain,🤖 [AI]人工智能服务'
+  - 'RULE-SET,openai_classical,🤖 [AI]人工智能服务'

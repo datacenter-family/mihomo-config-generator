@@ -1,0 +1,970 @@
+# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
+
+proxy-groups:
+  - name: "🎬 [STREAM]流媒体服务"
+    type: fallback
+    interval: 5
+    proxies:
+      - __[STREAM][HI]高质量线路
+      - __[STREAM][STD]标准线路
+      - __[BACKUP][GLOBAL]全局备用线路
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+
+  - name: __[STREAM][HI]高质量线路
+    type: url-test
+    filter: '(?i)(流媒体|流媒體|串流|Streaming|Stream|Netflix|Disney\+?|DisneyPlus|HBO|\bMax\b|YouTube|YouTube[ _-]*Premium|Prime[ _-]*Video|Amazon[ _-]*Prime|Hulu|DAZN|Abema|Bahamut|動畫瘋|动画疯|解锁|解鎖|Unlock|Unlocked|8K|4K|2K|UHD|Telegram|\bTG\b|Twitter|\bX\b|Threads|Instagram|Facebook|Reddit|Tumblr|Snap|WhatsApp|Discord|Clubhouse|TruthSocial)'
+
+  - name: __[STREAM][STD]标准线路
+    type: url-test
+    filter: '(?i)(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)'
+
+rule-providers:
+  youtube_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/youtube/youtube_domain.yaml
+    path: ./rules/youtube_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  youtube_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/youtube/youtube_classical_no_resolve.yaml
+    path: ./rules/youtube_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  abematv_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/abematv/abematv_domain.yaml
+    path: ./rules/abematv_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  abematv_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/abematv/abematv_classical_no_resolve.yaml
+    path: ./rules/abematv_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  amazonprimevideo_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/amazonprimevideo/amazonprimevideo_domain.yaml
+    path: ./rules/amazonprimevideo_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  amazonprimevideo_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/amazonprimevideo/amazonprimevideo_classical_no_resolve.yaml
+    path: ./rules/amazonprimevideo_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  anime_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/anime/anime_domain.yaml
+    path: ./rules/anime_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  anime_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/anime/anime_classical_no_resolve.yaml
+    path: ./rules/anime_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  appletv_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/appletv/appletv_domain.yaml
+    path: ./rules/appletv_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  appletv_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/appletv/appletv_classical_no_resolve.yaml
+    path: ./rules/appletv_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  clubhouse_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/clubhouse/clubhouse_domain.yaml
+    path: ./rules/clubhouse_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  clubhouse_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/clubhouse/clubhouse_classical_no_resolve.yaml
+    path: ./rules/clubhouse_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  discord_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/discord/discord_domain.yaml
+    path: ./rules/discord_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  discord_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/discord/discord_classical_no_resolve.yaml
+    path: ./rules/discord_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  discoveryplus_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/discoveryplus/discoveryplus_domain.yaml
+    path: ./rules/discoveryplus_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  discoveryplus_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/discoveryplus/discoveryplus_classical_no_resolve.yaml
+    path: ./rules/discoveryplus_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  disney_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/disney/disney_domain.yaml
+    path: ./rules/disney_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  disney_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/disney/disney_classical_no_resolve.yaml
+    path: ./rules/disney_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  disneyplus_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/disneyplus/disneyplus_domain.yaml
+    path: ./rules/disneyplus_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  disneyplus_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/disneyplus/disneyplus_classical_no_resolve.yaml
+    path: ./rules/disneyplus_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  disqus_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/disqus/disqus_domain.yaml
+    path: ./rules/disqus_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  disqus_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/disqus/disqus_classical_no_resolve.yaml
+    path: ./rules/disqus_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  emby_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/emby/emby_domain.yaml
+    path: ./rules/emby_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  emby_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/emby/emby_classical_no_resolve.yaml
+    path: ./rules/emby_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  facebook_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/facebook/facebook_domain.yaml
+    path: ./rules/facebook_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  facebook_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/facebook/facebook_classical_no_resolve.yaml
+    path: ./rules/facebook_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hbo_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hbo/hbo_domain.yaml
+    path: ./rules/hbo_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hbo_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hbo/hbo_classical_no_resolve.yaml
+    path: ./rules/hbo_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hboasia_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hboasia/hboasia_domain.yaml
+    path: ./rules/hboasia_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hboasia_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hboasia/hboasia_classical_no_resolve.yaml
+    path: ./rules/hboasia_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hbohk_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hbohk/hbohk_domain.yaml
+    path: ./rules/hbohk_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hbohk_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hbohk/hbohk_classical_no_resolve.yaml
+    path: ./rules/hbohk_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hbousa_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hbousa/hbousa_domain.yaml
+    path: ./rules/hbousa_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hbousa_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hbousa/hbousa_classical_no_resolve.yaml
+    path: ./rules/hbousa_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hulu_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hulu/hulu_domain.yaml
+    path: ./rules/hulu_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hulu_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hulu/hulu_classical_no_resolve.yaml
+    path: ./rules/hulu_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hulujapan_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hulujapan/hulujapan_domain.yaml
+    path: ./rules/hulujapan_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hulujapan_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hulujapan/hulujapan_classical_no_resolve.yaml
+    path: ./rules/hulujapan_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  huluusa_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/huluusa/huluusa_domain.yaml
+    path: ./rules/huluusa_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  huluusa_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/huluusa/huluusa_classical_no_resolve.yaml
+    path: ./rules/huluusa_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  imdb_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/imdb/imdb_domain.yaml
+    path: ./rules/imdb_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  imdb_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/imdb/imdb_classical_no_resolve.yaml
+    path: ./rules/imdb_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  imgur_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/imgur/imgur_domain.yaml
+    path: ./rules/imgur_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  imgur_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/imgur/imgur_classical_no_resolve.yaml
+    path: ./rules/imgur_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  instagram_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/instagram/instagram_domain.yaml
+    path: ./rules/instagram_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  instagram_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/instagram/instagram_classical_no_resolve.yaml
+    path: ./rules/instagram_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  jellyfin_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/jellyfin/jellyfin_domain.yaml
+    path: ./rules/jellyfin_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  jellyfin_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/jellyfin/jellyfin_classical_no_resolve.yaml
+    path: ./rules/jellyfin_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  netflix_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/netflix/netflix_domain.yaml
+    path: ./rules/netflix_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  netflix_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/netflix/netflix_classical_no_resolve.yaml
+    path: ./rules/netflix_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  niconico_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/niconico/niconico_domain.yaml
+    path: ./rules/niconico_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  niconico_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/niconico/niconico_classical_no_resolve.yaml
+    path: ./rules/niconico_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  reddit_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/reddit/reddit_domain.yaml
+    path: ./rules/reddit_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  reddit_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/reddit/reddit_classical_no_resolve.yaml
+    path: ./rules/reddit_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  snap_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/snap/snap_domain.yaml
+    path: ./rules/snap_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  snap_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/snap/snap_classical_no_resolve.yaml
+    path: ./rules/snap_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegram_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegram/telegram_domain.yaml
+    path: ./rules/telegram_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegram_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegram/telegram_classical_no_resolve.yaml
+    path: ./rules/telegram_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegramnl_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegramnl/telegramnl_domain.yaml
+    path: ./rules/telegramnl_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegramnl_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegramnl/telegramnl_classical_no_resolve.yaml
+    path: ./rules/telegramnl_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegramsg_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegramsg/telegramsg_domain.yaml
+    path: ./rules/telegramsg_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegramsg_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegramsg/telegramsg_classical_no_resolve.yaml
+    path: ./rules/telegramsg_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegramus_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegramus/telegramus_domain.yaml
+    path: ./rules/telegramus_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  telegramus_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/telegramus/telegramus_classical_no_resolve.yaml
+    path: ./rules/telegramus_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  threads_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/threads/threads_domain.yaml
+    path: ./rules/threads_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  threads_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/threads/threads_classical_no_resolve.yaml
+    path: ./rules/threads_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tmdb_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tmdb/tmdb_domain.yaml
+    path: ./rules/tmdb_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tmdb_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tmdb/tmdb_classical_no_resolve.yaml
+    path: ./rules/tmdb_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  truthsocial_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/truthsocial/truthsocial_domain.yaml
+    path: ./rules/truthsocial_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  truthsocial_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/truthsocial/truthsocial_classical_no_resolve.yaml
+    path: ./rules/truthsocial_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tumblr_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tumblr/tumblr_domain.yaml
+    path: ./rules/tumblr_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tumblr_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tumblr/tumblr_classical_no_resolve.yaml
+    path: ./rules/tumblr_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  twitter_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/twitter/twitter_domain.yaml
+    path: ./rules/twitter_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  twitter_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/twitter/twitter_classical_no_resolve.yaml
+    path: ./rules/twitter_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  vidoltv_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/vidoltv/vidoltv_domain.yaml
+    path: ./rules/vidoltv_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  vidoltv_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/vidoltv/vidoltv_classical_no_resolve.yaml
+    path: ./rules/vidoltv_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  viki_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/viki/viki_domain.yaml
+    path: ./rules/viki_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  viki_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/viki/viki_classical_no_resolve.yaml
+    path: ./rules/viki_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  vimeo_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/vimeo/vimeo_domain.yaml
+    path: ./rules/vimeo_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  vimeo_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/vimeo/vimeo_classical_no_resolve.yaml
+    path: ./rules/vimeo_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  whatsapp_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/whatsapp/whatsapp_domain.yaml
+    path: ./rules/whatsapp_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  whatsapp_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/whatsapp/whatsapp_classical_no_resolve.yaml
+    path: ./rules/whatsapp_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  youtubemusic_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/youtubemusic/youtubemusic_domain.yaml
+    path: ./rules/youtubemusic_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  youtubemusic_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/youtubemusic/youtubemusic_classical_no_resolve.yaml
+    path: ./rules/youtubemusic_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  yyets_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/yyets/yyets_domain.yaml
+    path: ./rules/yyets_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  yyets_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/yyets/yyets_classical_no_resolve.yaml
+    path: ./rules/yyets_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+rules:
+  - 'RULE-SET,youtube_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,youtube_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,abematv_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,abematv_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,amazonprimevideo_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,amazonprimevideo_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,anime_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,anime_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,appletv_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,appletv_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,clubhouse_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,clubhouse_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,discord_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,discord_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,discoveryplus_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,discoveryplus_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,disney_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,disney_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,disneyplus_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,disneyplus_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,disqus_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,disqus_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,emby_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,emby_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,facebook_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,facebook_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hbo_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hbo_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hboasia_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hboasia_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hbohk_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hbohk_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hbousa_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hbousa_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hulu_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hulu_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hulujapan_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,hulujapan_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,huluusa_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,huluusa_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,imdb_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,imdb_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,imgur_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,imgur_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,instagram_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,instagram_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,jellyfin_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,jellyfin_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,netflix_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,netflix_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,niconico_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,niconico_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,reddit_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,reddit_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,snap_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,snap_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegram_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegram_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegramnl_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegramnl_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegramsg_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegramsg_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegramus_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,telegramus_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,threads_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,threads_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,tmdb_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,tmdb_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,truthsocial_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,truthsocial_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,tumblr_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,tumblr_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,twitter_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,twitter_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,vidoltv_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,vidoltv_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,viki_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,viki_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,vimeo_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,vimeo_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,whatsapp_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,whatsapp_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,youtubemusic_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,youtubemusic_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,yyets_domain,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,yyets_classical,🎬 [STREAM]流媒体服务'

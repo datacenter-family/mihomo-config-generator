@@ -1,0 +1,1393 @@
+{% set _settings = settings | default({}) %}
+{% set clash_config = _settings['clash-config'] | default({}) %}
+{% set external_controller_cors = clash_config['external-controller-cors'] | default({}) %}
+{% set geox_url = clash_config['geox-url'] | default({}) %}
+{% set profile = clash_config.profile | default({}) %}
+{% set tls = clash_config.tls | default({}) %}
+{% set dns = clash_config.dns | default({}) %}
+{% set dns_fallback_filter = dns['fallback-filter'] | default({}) %}
+{% set dns_nameserver_policy = dns['nameserver-policy'] | default({}) %}
+{% set ntp = clash_config.ntp | default({}) %}
+{% set tun = clash_config.tun | default({}) %}
+{% set sniffer = clash_config.sniffer | default({}) %}
+{% set tuic_server = clash_config['tuic-server'] | default({}) %}
+{% set iptables = clash_config.iptables | default({}) %}
+{% set experimental = clash_config.experimental | default({}) %}
+{% set clash_for_android = clash_config['clash-for-android'] | default({}) %}
+{% set group_overrides = clash_config['proxy-groups'] | default({}) %}
+{% set proxy_providers = _settings['proxy-providers'] | default({}) %}
+{% set proxy_groups = _settings['proxy-groups'] | default([]) %}
+{% set rule_providers = _settings['rule-providers'] | default({}) %}
+{% set sub_rules = _settings['sub-rules'] | default({}) %}
+{% set rules = _settings.rules | default([]) %}
+
+{# =========================
+   YAML 输出宏
+   - 只在 Jinja 内部复用，不向最终 YAML 注入辅助字段。
+   - 最终 YAML 不使用 anchor / alias。
+   ========================= #}
+{% macro yaml_list_field(key, values, indent=0) -%}
+{{ ' ' * indent }}{{ key }}:
+{% for value in values %}{{ ' ' * (indent + 2) }}- {{ value | yaml_inline }}
+{% endfor -%}
+{%- endmacro %}
+
+{% macro yaml_scalar_or_list_field(key, value, indent=0) -%}
+{% if value is sequence and value is not string %}{{ ' ' * indent }}{{ key }}:
+{% for item in value %}{{ ' ' * (indent + 2) }}- {{ item | yaml_inline }}
+{% endfor %}{% else %}{{ ' ' * indent }}{{ key }}: {{ value | yaml_inline }}
+{% endif -%}
+{%- endmacro %}
+
+# =========================
+# 入站端口（本地应用连接到 mihomo 的入口）
+# =========================
+# port: HTTP(S) 代理入口端口。
+# 取值:
+# - 0: 关闭该入口（默认）。
+# - 1-65535: 监听该端口。
+# 场景: 浏览器设置系统代理时常用。
+# 示例: 7890
+port: {{ clash_config.port | default(7891) | tojson }}
+# socks-port: SOCKS5 代理入口端口。
+# 取值:
+# - 0: 关闭。
+# - 1-65535: 监听该端口。
+# 场景: 需要 UDP 或应用自带 SOCKS。
+# 示例: 7891
+socks-port: {{ clash_config['socks-port'] | default(7892) | tojson }}
+# redir-port: Redir 透明代理端口（Linux/macOS）。
+# 取值:
+# - 0: 关闭。
+# - 1-65535: 监听该端口。
+# 场景: iptables/nftables 将 TCP 重定向到此端口。
+# 示例: 7892
+redir-port: {{ clash_config['redir-port'] | default(7893) | tojson }}
+# tproxy-port: TProxy 透明代理端口（Linux TCP/UDP）。
+# 取值:
+# - 0: 关闭。
+# - 1-65535: 监听该端口。
+# 场景: TProxy 模式透明代理，配合策略路由。
+# 示例: 7893
+tproxy-port: {{ clash_config['tproxy-port'] | default(7894) | tojson }}
+# mixed-port: HTTP(S)+SOCKS 混合端口。
+# 取值:
+# - 0: 关闭。
+# - 1-65535: 监听该端口。
+# 场景: 只开一个端口给客户端使用。
+# 示例: 1080
+mixed-port: {{ clash_config['mixed-port'] | default(7890) | tojson }}
+
+# =========================
+# 外部配置文件（高级/兼容用途）
+# =========================
+# ss-config: 外部 Shadowsocks 配置文件路径。
+# 取值:
+# - "": 不使用（默认）。
+# - <path>: 文件路径。
+# 场景: 兼容旧逻辑或自定义脚本。
+ss-config: {{ clash_config['ss-config'] | default('') | tojson }}
+# vmess-config: 外部 Vmess 配置文件路径。
+# 取值:
+# - "": 不使用（默认）。
+# - <path>: 文件路径。
+# 场景: 兼容旧逻辑或自定义脚本。
+vmess-config: {{ clash_config['vmess-config'] | default('') | tojson }}
+
+# =========================
+# 入站连接特性
+# =========================
+# inbound-tfo: 入站是否启用 TCP Fast Open。
+# 取值:
+# - true: 减少握手延迟（需系统支持）。
+# - false: 关闭（默认）。
+# 场景: 低延迟或高并发环境可尝试开启。
+inbound-tfo: {{ clash_config['inbound-tfo'] | default(true) | tojson }}
+# inbound-mptcp: 入站是否启用 MPTCP。
+# 取值:
+# - true: 多路径聚合（需内核支持）。
+# - false: 关闭（默认）。
+# 场景: 多网卡设备或链路聚合。
+inbound-mptcp: {{ clash_config['inbound-mptcp'] | default(true) | tojson }}
+
+# =========================
+# 入站认证与白/黑名单
+# =========================
+# authentication: 入站认证列表，格式 "user:pass"。
+# 取值:
+# - []: 不启用认证（默认）。
+# - ["u:p", ...]: 启用认证。
+# 场景: 开放 LAN 或公网时强烈建议启用。
+authentication: {{ clash_config.authentication | default([]) | tojson }}
+# skip-auth-prefixes: 跳过认证的来源 IP 段（CIDR）。
+# 取值:
+# - []: 不跳过（默认）。
+# - ["127.0.0.1/8", ...]: 指定网段免认证。
+# 场景: 本机或可信网段免密。
+skip-auth-prefixes: {{ clash_config['skip-auth-prefixes'] | default([]) | tojson }}
+# lan-allowed-ips: allow-lan=true 时允许接入的来源网段。
+# 取值:
+# - ["0.0.0.0/0","::/0"]: 允许所有（默认）。
+# - ["192.168.0.0/16", ...]: 限制网段。
+# 场景: 控制局域网访问范围。
+{% set lan_allowed_ips = clash_config['lan-allowed-ips'] | default(['0.0.0.0/0', '::/0']) %}
+lan-allowed-ips:
+{% for cidr in lan_allowed_ips %}
+  - {{ cidr | tojson }}
+{% endfor %}
+# lan-disallowed-ips: 禁止接入的来源网段，优先级高于 allow。
+# 取值:
+# - []: 不拉黑（默认）。
+# - ["192.168.0.3/32", ...]: 拉黑设备。
+# 场景: 精准封禁特定设备。
+lan-disallowed-ips: {{ clash_config['lan-disallowed-ips'] | default([]) | tojson }}
+
+# =========================
+# LAN 开放与绑定
+# =========================
+# allow-lan: 是否允许局域网设备连接入站端口。
+# 取值:
+# - true: 允许局域网访问（路由器/共享场景）。
+# - false: 仅本机访问（默认）。
+allow-lan: {{ clash_config['allow-lan'] | default(true) | tojson }}
+# bind-address: 监听绑定地址，仅 allow-lan=true 生效。
+# 取值:
+# - "*": 监听所有地址（默认）。
+# - "0.0.0.0": 仅 IPv4。
+# - "::": 仅 IPv6。
+# - <具体IP>: 只绑定该地址。
+# 场景: 多网卡设备选择特定网卡。
+bind-address: {{ clash_config['bind-address'] | default('*') | tojson }}
+
+# =========================
+# 运行模式
+# =========================
+# mode: 运行模式。
+# 取值:
+# - rule: 按规则分流（推荐）。
+# - global: 全部走代理（适合临时全局）。
+# - direct: 全部直连（排错或完全不代理）。
+mode: {{ clash_config.mode | default('rule') | tojson }}
+# unified-delay: 统一延迟模式。
+# 取值:
+# - true: 策略组测速延迟更一致，但测速更慢。
+# - false: 关闭（默认）。
+unified-delay: {{ clash_config['unified-delay'] | default(true) | tojson }}
+# log-level: 日志等级。
+# 取值:
+# - silent: 静默。
+# - error: 仅错误。
+# - warning: 警告+错误。
+# - info: 常规信息（默认）。
+# - debug: 调试详细日志。
+# 场景: 排错时可临时使用 debug。
+log-level: {{ clash_config['log-level'] | default('warning') | tojson }}
+# ipv6: IPv6 总开关。
+# 取值:
+# - true: 允许 IPv6 连接与 AAAA 解析。
+# - false: 禁用 IPv6（避免兼容问题）。
+# 场景: 运营商 IPv6 不稳定时关闭。
+ipv6: {{ clash_config.ipv6 | default(true) | tojson }}
+
+# =========================
+# 控制面（API / Web UI）
+# =========================
+# external-controller: RESTful API 监听地址。
+# 取值:
+# - "": 不开启（默认）。
+# - "host:port": 监听该地址。
+# 场景: GUI/面板接入控制。
+external-controller: {{ clash_config['external-controller'] | default('') | tojson }}
+# external-controller-tls: HTTPS API 监听地址。
+# 取值:
+# - "": 不开启（默认）。
+# - "host:port": 监听该地址（需 tls 配置）。
+# 场景: 公网部署时建议启用。
+external-controller-tls: {{ clash_config['external-controller-tls'] | default('') | tojson }}
+# external-controller-unix: Unix Socket API（无 secret 校验）。
+# 取值: "" 或 socket 路径。
+# 场景: 本机服务间通信。
+external-controller-unix: {{ clash_config['external-controller-unix'] | default('mihomo.sock') | tojson }}
+# external-controller-pipe: Windows Named Pipe API（无 secret 校验）。
+# 取值: "" 或 pipe 路径。
+# 场景: Windows 本机通信。
+external-controller-pipe: {{ clash_config['external-controller-pipe'] | default('\\\\.\\pipe\\mihomo') | tojson }}
+# external-controller-routing-mark: 为 external-controller / external-controller-tls 监听 socket 设置 routing-mark（仅 Linux）。
+# 取值:
+# - 0: 不设置 routing-mark（默认）。
+# - 非 0: 使用指定 fwmark。
+external-controller-routing-mark: {{ clash_config['external-controller-routing-mark'] | default(0) | tojson }}
+
+# external-controller-cors: API CORS 配置。
+external-controller-cors:
+  # allow-origins: 允许的 Origin 列表。
+  # 取值:
+  # - ["*"]: 允许所有（默认）。
+  # - ["https://example.com", ...]: 精确控制。
+  # 场景: Web UI 跨域访问。
+{% set controller_allow_origins = external_controller_cors['allow-origins'] | default(['*']) %}
+  allow-origins:
+{% for origin in controller_allow_origins %}
+    - {{ origin | tojson }}
+{% endfor %}
+  # allow-private-network: 是否允许 Private Network Access。
+  # 取值:
+  # - true: 允许（默认）。
+  # - false: 拒绝。
+  allow-private-network: {{ external_controller_cors['allow-private-network'] | default(false) | tojson }}
+
+# external-ui: Web UI 静态文件目录。
+# 取值:
+# - "": 不使用（默认）。
+# - <path>: UI 目录。
+# 场景: 本地部署 UI。
+external-ui: {{ clash_config['external-ui'] | default('ui/') | tojson }}
+# external-ui-url: UI 下载地址（zip/tgz）。
+# 取值:
+# - "": 不自动下载。
+# - <url>: 自动下载 UI。
+external-ui-url: {{ clash_config['external-ui-url'] | default('https://github.com/MetaCubeX/metacubexd/releases/latest/download/compressed-dist.tgz') | tojson }}
+# external-ui-name: UI 本地目录名或压缩包名。
+# 取值: "" 或名称。
+external-ui-name: {{ clash_config['external-ui-name'] | default('metacubexd') | tojson }}
+# external-doh-server: 在 API 端口上开启 DoH 的路径。
+# 取值: "" 或 "/dns-query"。
+# 场景: 提供本机 DoH 服务。
+external-doh-server: {{ clash_config['external-doh-server'] | default('/dns-query') | tojson }}
+
+# secret: RESTful API 认证密钥。
+# 取值:
+# - "": 不设（不安全）。
+# - <string>: 使用密钥。
+# 场景: 公网部署必须设置。
+secret: {{ clash_config.secret | default('t1SqreuIV-3r0H1JmSAHM-XUZ2T32-CE-c4DKZ6zQmk') | tojson }}
+
+# =========================
+# 网络出站控制
+# =========================
+# interface-name: 出口网卡名称。
+# 取值:
+# - "": 自动选择（默认）。
+# - <name>: 指定网卡，如 "en0"/"eth0"。
+# 场景: 多网卡设备指定出口。
+interface-name: {{ clash_config['interface-name'] | default('') | tojson }}
+# routing-mark: Linux fwmark 标记。
+# 取值:
+# - 0: 禁用（默认）。
+# - 非 0: 使用该 mark。
+# 场景: 策略路由/旁路由。
+routing-mark: {{ clash_config['routing-mark'] | default(7890) | tojson }}
+
+# =========================
+# 端口转发（Tunnels）
+# =========================
+# tunnels: 端口转发列表。
+# 取值:
+# - []: 不启用（默认）。
+# - [<规则...>]: 启用。
+# 规则示例:
+# - "tcp,127.0.0.1:6666,db.internal:3306,Proxy"
+# - {network:[tcp,udp], address:"127.0.0.1:7777", target:"1.1.1.1:53", proxy:"DIRECT"}
+# 场景: 端口映射、内网服务转发。
+{% set tunnels_config = tunnels | default([]) %}
+{% if tunnels_config %}
+tunnels:
+{% for tunnel in tunnels_config %}
+{% if tunnel is string %}
+  - {{ tunnel | yaml_inline }}
+{% else %}
+  - network: {{ tunnel.network | default(['tcp', 'udp']) | yaml_inline }}
+    address: {{ tunnel.address | default('') | yaml_inline }}
+    target: {{ tunnel.target | default('') | yaml_inline }}
+    proxy: {{ tunnel.proxy | default('DIRECT') | yaml_inline }}
+{% endif %}
+{% endfor %}
+{% else %}
+tunnels: []
+{% endif %}
+
+# =========================
+# GeoData 设置
+# =========================
+# geo-auto-update: 是否自动更新 geodata。
+# 取值:
+# - true: 启用自动更新。
+# - false: 关闭（默认）。
+# 场景: 长期运行建议开启。
+geo-auto-update: {{ clash_config['geo-auto-update'] | default(true) | tojson }}
+# geo-update-interval: 更新间隔（小时）。
+# 取值: 正整数。
+# 场景: 24/48 小时常见。
+geo-update-interval: {{ clash_config['geo-update-interval'] | default(24) | tojson }}
+# geodata-mode: geodata 模式。
+# 取值:
+# - true: 使用 geodata。
+# - false: 使用 mmdb（默认）。
+# 场景: 不同规则库格式切换。
+geodata-mode: {{ clash_config['geodata-mode'] | default(false) | tojson }}
+# geodata-loader: geodata 加载器。
+# 取值:
+# - memconservative: 省内存（默认）。
+# - memc: 同 memconservative。
+# - standard: 更快但占内存。
+# 场景: 低内存设备用 memconservative。
+geodata-loader: {{ clash_config['geodata-loader'] | default('standard') | tojson }}
+# geosite-matcher: geosite 匹配器实现。
+# 取值:
+# - succinct: 默认实现，快且省内存。
+# - mph/hybrid: V2Ray/Xray 风格匹配器。
+# 场景: 兼容问题时尝试 mph。
+geosite-matcher: {{ clash_config['geosite-matcher'] | default('succinct') | tojson }}
+# =========================
+# GeoXUrl（数据源地址）
+# =========================
+geox-url:
+  geoip: {{ geox_url.geoip | default('https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat') | tojson }}
+  mmdb: {{ geox_url.mmdb | default('https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb') | tojson }}
+  geosite: {{ geox_url.geosite | default('https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat') | tojson }}
+  asn: {{ geox_url.asn | default('https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb') | tojson }}
+
+# =========================
+# 连接策略
+# =========================
+# tcp-concurrent: TCP 并发连接。
+# 取值:
+# - true: 双栈并发握手，优先更快路径。
+# - false: 关闭（默认）。
+# 场景: 双栈网络提升稳定性。
+tcp-concurrent: {{ clash_config['tcp-concurrent'] | default(true) | tojson }}
+# find-process-mode: 进程匹配模式。
+# 取值:
+# - always: 强制匹配进程。
+# - strict: 自动判断（默认）。
+# - off: 不匹配进程（路由器推荐）。
+find-process-mode: {{ clash_config['find-process-mode'] | default('strict') | tojson }}
+
+# global-client-fingerprint: 全局 TLS 指纹。
+# 取值:
+# - chrome/firefox/safari/ios: 模拟浏览器/系统。
+# - random: 每次随机。
+# - none: 不伪装。
+# - "": 不设置（默认）。
+# 场景: 某些站点需要浏览器指纹。
+global-client-fingerprint: {{ clash_config['global-client-fingerprint'] | default('random') | tojson }}
+# global-ua: 全局 User-Agent。
+# 取值: 任意字符串。
+# 场景: 某些站点基于 UA 判断。
+global-ua: {{ clash_config['global-ua'] | default('clash-verge/v2.0.0') | tojson }}
+# etag-support: 是否启用 ETag 缓存。
+# 取值:
+# - true: 使用 ETag（默认）。
+# - false: 禁用。
+# 场景: 减少规则/订阅下载流量。
+etag-support: {{ clash_config['etag-support'] | default(true) | tojson }}
+
+# keep-alive-idle: TCP keep-alive 空闲时间（秒）。
+# 取值:
+# - 0: 使用系统默认。
+# - 正整数: 自定义秒数。
+# 场景: NAT 环境可适当调小。
+keep-alive-idle: {{ clash_config['keep-alive-idle'] | default(0) | tojson }}
+# keep-alive-interval: TCP keep-alive 间隔（秒）。
+# 取值:
+# - 0: 使用系统默认。
+# - 正整数: 自定义秒数。
+keep-alive-interval: {{ clash_config['keep-alive-interval'] | default(0) | tojson }}
+# disable-keep-alive: 是否禁用 keep-alive。
+# 取值:
+# - true: 禁用。
+# - false: 启用（默认）。
+# 场景: 极端兼容问题时尝试禁用。
+disable-keep-alive: {{ clash_config['disable-keep-alive'] | default(false) | tojson }}
+# listeners: 自定义入站监听器列表。
+# 取值: [] 或监听器对象列表。
+listeners: {{ clash_config.listeners | default([]) | tojson }}
+
+# =========================
+# hosts（类似 /etc/hosts）
+# =========================
+# hosts: 域名到 IP/别名的映射。
+# 取值:
+# - {}: 不使用（默认）。
+# - {"example.com":"1.1.1.1", "alias.com":"real.com"}
+# 场景: 内网解析、自定义指向。
+{% set hosts_config = clash_config.hosts | default({}) %}
+{% if hosts_config %}
+hosts:
+{% for host_name, host_value in hosts_config.items() %}
+  {{ host_name | yaml_inline }}: {{ host_value | yaml_inline }}
+{% endfor %}
+{% else %}
+hosts: {}
+{% endif %}
+
+# =========================
+# Profile（状态持久化）
+# =========================
+profile:
+  # store-selected: 保存策略组选择。
+  # 取值:
+  # - true: 保存（默认）。
+  # - false: 不保存。
+  store-selected: {{ profile['store-selected'] | default(false) | tojson }}
+  # store-fake-ip: 持久化 fake-ip。
+  # 取值:
+  # - true: 持久化。
+  # - false: 不持久化（默认）。
+  store-fake-ip: {{ profile['store-fake-ip'] | default(true) | tojson }}
+  #smart-collector-size: data collection file size, the default is 100 (MB)
+  smart-collector-size: {{ profile['smart-collector-size'] | default(100) | tojson }}
+
+# =========================
+# TLS（全局证书配置）
+# =========================
+tls:
+  # certificate: 证书路径或 PEM 内容。
+  # 取值: "" 或路径/PEM。
+  certificate: {{ tls.certificate | default('') | tojson }}
+  # private-key: 私钥路径或 PEM 内容。
+  # 取值: "" 或路径/PEM。
+  private-key: {{ tls['private-key'] | default('') | tojson }}
+  # client-auth-type: mTLS 客户端认证类型。
+  # 取值:
+  # - "": 不启用。
+  # - request: 可选客户端证书。
+  # - require-any: 必须提供证书。
+  # - verify-if-given: 提供则验证。
+  # - require-and-verify: 必须提供并验证。
+  client-auth-type: {{ tls['client-auth-type'] | default('request') | tojson }}
+  # client-auth-cert: mTLS 客户端证书。
+  # 取值: "" 或路径/PEM。
+  client-auth-cert: {{ tls['client-auth-cert'] | default('') | tojson }}
+  # ech-key: ECH Key（PEM）。
+  # 取值: "" 或 PEM。
+  ech-key: {{ tls['ech-key'] | default('') | tojson }}
+  # custom-certifactes: 自定义信任证书列表（PEM）。
+  # 取值: [] 或 PEM 列表。
+  custom-certifactes: {{ tls['custom-certifactes'] | default([]) | tojson }}
+
+dns:
+{# 以下三个变量仅用于模板内部复用，不输出为 Mihomo 配置字段。 #}
+{% set cn_dns = dns.cn_dns | default(['quic://dns.alidns.com', 'https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query']) %}
+{% set fallback_dns = dns.fallback_dns | default(['https://dns.google/dns-query#DNS_PROXY_GROUP', 'https://cloudflare-dns.com/dns-query#DNS_PROXY_GROUP']) %}
+{% set proxy_server_dns = dns.proxy_server_dns | default(['quic://dns.alidns.com', 'https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query']) %}
+  # enable: 是否启用内置 DNS 服务。
+  # 取值:
+  # - true: 使用 mihomo DNS（推荐）。
+  # - false: 使用系统 DNS（默认）。
+  enable: {{ dns.enable | default(true) | tojson }}
+  # prefer-h3: 是否优先 DoH HTTP/3。
+  # 取值:
+  # - true: 优先 H3（上游需支持）。
+  # - false: 关闭（默认）。
+  prefer-h3: {{ dns['prefer-h3'] | default(true) | tojson }}
+  # ipv6: DNS 是否返回 AAAA。
+  # 取值:
+  # - true: 返回 AAAA。
+  # - false: 不返回（默认）。
+  ipv6: {{ dns.ipv6 | default(true) | tojson }}
+  # ipv6-timeout: AAAA 查询等待时间（毫秒）。
+  # 取值: 正整数。
+  ipv6-timeout: {{ dns['ipv6-timeout'] | default(300) | tojson }}
+  # use-hosts: 是否读取 hosts 配置。
+  # 取值:
+  # - true: 读取 hosts（默认）。
+  # - false: 不读取。
+  use-hosts: {{ dns['use-hosts'] | default(true) | tojson }}
+  # use-system-hosts: 是否读取系统 hosts。
+  # 取值:
+  # - true: 读取（默认）。
+  # - false: 不读取。
+  use-system-hosts: {{ dns['use-system-hosts'] | default(true) | tojson }}
+  # respect-rules: DNS 上游连接是否遵循 rules。
+  # 取值:
+  # - true: 遵循规则（需 proxy-server-nameserver 非空）。
+  # - false: 不遵循（默认）。
+  respect-rules: {{ dns['respect-rules'] | default(true) | tojson }}
+
+  # nameserver: 主 DNS 列表。
+  # 取值: UDP/TCP/DoT/DoH/DoQ/system/dhcp/rcode。
+  # 常见写法:
+  # - 1.1.1.1 或 udp://1.1.1.1
+  # - tcp://1.1.1.1
+  # - tls://1.1.1.1:853
+  # - https://doh.pub/dns-query
+  # - quic://dns.adguard.com:784
+  # - system:// (使用系统 DNS)
+  # - dhcp://<iface> (DHCP DNS)
+  # - rcode://success (直接返回指定响应码)
+  # 片段: 可以在 # 后指定代理或参数，如 https://dns.google/dns-query#Proxy
+{% set nameservers = dns.nameserver | default(cn_dns) %}
+{{ yaml_list_field('nameserver', nameservers, 2) }}
+  # fallback: 备用 DNS 列表。
+  # 取值: 同 nameserver。
+  # 场景: 主 DNS 解析不满意时兜底。
+{% set fallback_servers = dns.fallback | default(fallback_dns) %}
+{{ yaml_list_field('fallback', fallback_servers, 2) }}
+  # fallback-filter: fallback 触发条件。
+  fallback-filter:
+    # geoip: 是否启用 GeoIP 过滤。
+    # 取值:
+    # - true: 启用（默认）。
+    # - false: 禁用。
+    geoip: {{ dns_fallback_filter.geoip | default(true) | tojson }}
+    # geoip-code: GeoIP 国家码。
+    # 取值: 国家码字符串，如 "CN"。
+    geoip-code: {{ dns_fallback_filter['geoip-code'] | default('CN') | tojson }}
+    # ipcidr: 强制 fallback 的 IP 段列表。
+    # 取值: CIDR 数组。
+{% set fallback_ipcidr_default = ['0.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', '224.0.0.0/4', '240.0.0.0/4', '::/128', '::1/128', 'fc00::/7', 'fe80::/10', 'ff00::/8'] %}
+{% set fallback_ipcidr = dns_fallback_filter.ipcidr | default(fallback_ipcidr_default) %}
+    ipcidr:
+{% if fallback_ipcidr == fallback_ipcidr_default %}
+      # IPv4
+      - {{ fallback_ipcidr[0] | tojson }}
+      - {{ fallback_ipcidr[1] | tojson }}
+      - {{ fallback_ipcidr[2] | tojson }}
+      - {{ fallback_ipcidr[3] | tojson }}
+      - {{ fallback_ipcidr[4] | tojson }}
+      - {{ fallback_ipcidr[5] | tojson }}
+      - {{ fallback_ipcidr[6] | tojson }}
+      # IPv6
+      - {{ fallback_ipcidr[7] | tojson }}          # 未指定
+      - {{ fallback_ipcidr[8] | tojson }}         # 回环
+      - {{ fallback_ipcidr[9] | tojson }}        # ULA 内网
+      - {{ fallback_ipcidr[10] | tojson }}       # 链路本地
+      - {{ fallback_ipcidr[11] | tojson }}        # 组播
+{% else %}
+{% for cidr in fallback_ipcidr %}
+      - {{ cidr | tojson }}
+{% endfor %}
+{% endif %}
+    # domain: 强制 fallback 的域名规则列表。
+    # 取值: 域名/通配符数组。
+    domain: {{ dns_fallback_filter.domain | default([]) | tojson }}
+    # geosite: 强制 fallback 的 geosite 分类列表。
+    # 取值: geosite 分类数组。
+    geosite: {{ dns_fallback_filter.geosite | default([]) | tojson }}
+  # fallback-lazy-query: 是否延迟发起 fallback 查询。
+  # - false: 使用默认查询流程。
+  # - true: 先判断 nameserver 结果是否满足 fallback-filter，再决定是否查询 fallback。
+  fallback-lazy-query: {{ dns['fallback-lazy-query'] | default(false) | tojson }}
+
+  # listen: 内置 DNS 监听地址。
+  # 取值:
+  # - "": 不监听（默认）。
+  # - "0.0.0.0:53": 对外提供 DNS 服务。
+  listen: {{ dns.listen | default('0.0.0.0:7895') | tojson }}
+  # enhanced-mode: DNS 增强模式。
+  # 取值:
+  # - normal: 无增强。
+  # - fake-ip: 返回虚拟 IP，兼容性最好（推荐）。
+  # - redir-host: 映射真实 IP，延迟更低。
+  # - hosts: 仅使用 hosts 解析。
+  enhanced-mode: {{ dns['enhanced-mode'] | default('redir-host') | tojson }}
+
+  # fake-ip-range: fake-ip IPv4 池。
+  # 取值: IPv4 CIDR。
+  fake-ip-range: {{ dns['fake-ip-range'] | default('198.18.0.1/16') | tojson }}
+  # fake-ip-range6: fake-ip IPv6 池。
+  # 取值: IPv6 CIDR 或空字符串。
+  fake-ip-range6: {{ dns['fake-ip-range6'] | default('2001:2::/48') | tojson }}
+  # fake-ip-filter: 不使用 fake-ip 的域名列表。
+  # 取值: 域名/通配符数组；支持 rule-set:/geosite: 前缀。
+{% set fake_ip_filter_default = ['dns.msftnsci.com', 'www.msftnsci.com', 'www.msftconnecttest.com', 'connectivitycheck.gstatic.com', 'clients3.google.com', 'captive.apple.com', 'gstatic.com', '*.lan', '*.local', 'routerlogin.net', 'router.asus.com'] %}
+{% set fake_ip_filter = dns['fake-ip-filter'] | default(fake_ip_filter_default) %}
+  fake-ip-filter:
+{% if fake_ip_filter == fake_ip_filter_default %}
+    # 连接检测/联网助手
+{% for domain in fake_ip_filter[:7] %}
+    - {{ domain | tojson }}
+{% endfor %}
+    # 局域网/本地域名
+{% for domain in fake_ip_filter[7:] %}
+    - {{ domain | tojson }}
+{% endfor %}
+{% else %}
+{% for domain in fake_ip_filter %}
+    - {{ domain | tojson }}
+{% endfor %}
+{% endif %}
+  # fake-ip-filter-mode: fake-ip 过滤模式。
+  # 取值:
+  # - blacklist: 命中则不返回 fake-ip。
+  # - whitelist: 命中才返回 fake-ip。
+  fake-ip-filter-mode: {{ dns['fake-ip-filter-mode'] | default('blacklist') | tojson }}
+  # fake-ip-ttl: fake-ip TTL（秒）。
+  # 取值: 正整数。
+  fake-ip-ttl: {{ dns['fake-ip-ttl'] | default(60) | tojson }}
+
+  # default-nameserver: 解析上游 DNS 域名时用的 DNS（必须是纯 IP）。
+  # 取值: IP 列表；可用 system 追加系统 DNS。
+{% set default_nameservers = dns['default-nameserver'] | default(['223.5.5.5', '119.29.29.29', '8.8.8.8', '[2400:3200::1]', '[2402:4e00::]', '[2001:4860:4860::8888]']) %}
+  default-nameserver:
+{% for server in default_nameservers %}
+    - {{ server | tojson }}
+{% endfor %}
+
+  # cache-algorithm: DNS 缓存算法。
+  # 取值:
+  # - "": 使用默认（等价 lru）。
+  # - arc: Adaptive Replacement Cache，兼顾“最近”和“频繁”，通用型最佳。
+  # - lru: Least Recently Used，适合访问模式稳定、内存较小场景。
+  # - lfu: Least Frequently Used（当前实现不支持，会退回 lru）。
+  # 选择建议:
+  # - 通常选 arc。
+  # - 资源紧张或访问模式稳定时选 lru。
+  cache-algorithm: {{ dns['cache-algorithm'] | default('arc') | tojson }}
+  # cache-max-size: DNS 缓存最大条目数。
+  # 取值:
+  # - 0: 使用默认值（4096）。
+  # - 正整数: 自定义条目数。
+  # 场景: 高并发可适当增大。
+  cache-max-size: {{ dns['cache-max-size'] | default(100000) | tojson }}
+
+  # nameserver-policy: 按域名/规则指定 DNS。
+  # 取值: map；key 支持域名/规则集/组合。
+  # 示例:
+  #   "geosite:cn": ["223.5.5.5","114.114.114.114"]
+  #   "rule-set:global": "8.8.8.8"
+  nameserver-policy:
+    # 直连域名
+{{ yaml_scalar_or_list_field("'rule-set:direct_domain'", dns_nameserver_policy['rule-set:direct_domain'] | default(cn_dns), 4) }}
+{{ yaml_scalar_or_list_field("'rule-set:direct_classical'", dns_nameserver_policy['rule-set:direct_classical'] | default(cn_dns), 4) }}
+    # 国内域名
+{{ yaml_scalar_or_list_field("'geosite:cn'", dns_nameserver_policy['geosite:cn'] | default(cn_dns), 4) }}
+{{ yaml_scalar_or_list_field("'geosite:hsbc'", dns_nameserver_policy['geosite:hsbc'] | default(cn_dns), 4) }}
+    # 首次下载规则 和 CDN 域名
+{{ yaml_scalar_or_list_field("'+.jsdelivr.net'", dns_nameserver_policy['+.jsdelivr.net'] | default(cn_dns), 4) }}
+{{ yaml_scalar_or_list_field("'+.ghfast.top'", dns_nameserver_policy['+.ghfast.top'] | default(cn_dns), 4) }}
+    # 规则域名
+{{ yaml_scalar_or_list_field("'+.githubusercontent.com'", dns_nameserver_policy['+.githubusercontent.com'] | default(fallback_dns), 4) }}
+{{ yaml_scalar_or_list_field("'+.github.com'", dns_nameserver_policy['+.github.com'] | default(fallback_dns), 4) }}
+    # github 域名单独处理
+{{ yaml_scalar_or_list_field("'rule-set:github_domain'", dns_nameserver_policy['rule-set:github_domain'] | default(fallback_dns), 4) }}
+{{ yaml_scalar_or_list_field("'rule-set:github_classical'", dns_nameserver_policy['rule-set:github_classical'] | default(fallback_dns), 4) }}
+    # gfw 域名
+{{ yaml_scalar_or_list_field("'geosite:gfw'", dns_nameserver_policy['geosite:gfw'] | default(fallback_dns), 4) }}
+{% set known_nameserver_policy_keys = ['rule-set:direct_domain', 'rule-set:direct_classical', 'geosite:cn', 'geosite:hsbc', '+.jsdelivr.net', '+.ghfast.top', '+.githubusercontent.com', '+.github.com', 'rule-set:github_domain', 'rule-set:github_classical', 'geosite:gfw'] %}
+{% for policy_key, policy_value in (dns_nameserver_policy | default({})).items() %}
+{% if policy_key not in known_nameserver_policy_keys %}
+{{ yaml_scalar_or_list_field(policy_key | yaml_inline, policy_value, 4) }}{% endif %}
+{% endfor %}
+  # proxy-server-nameserver: 代理节点域名解析专用 DNS。
+  # 取值: DNS 列表。
+{% set proxy_server_nameservers = dns['proxy-server-nameserver'] | default(proxy_server_dns) %}
+{{ yaml_list_field('proxy-server-nameserver', proxy_server_nameservers, 2) }}
+  # proxy-server-nameserver-policy: 仅用于代理节点域名解析的 DNS policy。
+  # 取值: map；格式同 nameserver-policy，仅当 proxy-server-nameserver 非空时生效。
+{% set proxy_server_nameserver_policy = dns['proxy-server-nameserver-policy'] | default({}) %}
+{% if proxy_server_nameserver_policy %}
+  proxy-server-nameserver-policy:
+{% for policy_key, policy_value in proxy_server_nameserver_policy.items() %}
+{{ yaml_scalar_or_list_field(policy_key | yaml_inline, policy_value, 4) }}{% endfor %}
+{% else %}
+  proxy-server-nameserver-policy: {}
+{% endif %}
+  # direct-nameserver: direct 出口专用 DNS。
+  # 取值: DNS 列表。
+{% set direct_nameservers = dns['direct-nameserver'] | default(cn_dns) %}
+{{ yaml_list_field('direct-nameserver', direct_nameservers, 2) }}
+  # direct-nameserver-follow-policy: direct DNS 是否遵循 policy。
+  # 取值:
+  # - true: 遵循。
+  # - false: 不遵循（默认）。
+  # 场景: direct-nameserver 非空时生效。
+  direct-nameserver-follow-policy: {{ dns['direct-nameserver-follow-policy'] | default(false) | tojson }}
+
+# =========================
+# NTP（时间同步）
+# =========================
+ntp:
+  # enable: 是否启用 NTP。
+  # 取值:
+  # - true: 启用同步。
+  # - false: 关闭（默认）。
+  enable: {{ ntp.enable | default(true) | tojson }}
+  # server: NTP 服务器地址。
+  # 取值: 域名或 IP。
+  server: {{ ntp.server | default('time.apple.com') | tojson }}
+  # port: NTP 端口。
+  # 取值: 0-65535，常用 123。
+  port: {{ ntp.port | default(123) | tojson }}
+  # interval: 同步间隔（分钟）。
+  # 取值: 正整数。
+  interval: {{ ntp.interval | default(5) | tojson }}
+  # dialer-proxy: NTP 连接使用的代理名称。
+  # 取值: 代理名或空字符串。
+  dialer-proxy: {{ ntp['dialer-proxy'] | default('') | tojson }}
+  # write-to-system: 是否写入系统时间（需权限）。
+  # 取值:
+  # - true: 写入系统时间。
+  # - false: 不写入（默认）。
+  write-to-system: {{ ntp['write-to-system'] | default(false) | tojson }}
+
+tun:
+  # enable: 是否启用 TUN。
+  # 取值:
+  # - true: 启用。
+  # - false: 关闭（默认）。
+  enable: {{ tun.enable | default(true) | tojson }}
+  # device: TUN 设备名。
+  # 取值: ""（自动）或具体名称。
+  device: {{ tun.device | default('') | tojson }}
+  # stack: TUN 栈类型。
+  # 取值:
+  # - gvisor: 兼容性好。
+  # - system: 性能高。
+  # - mixed: 平衡兼容与性能。
+  stack: {{ tun.stack | default('mixed') | tojson }}
+  # dns-hijack: 需要劫持的 DNS 监听地址。
+  # 取值: 地址列表。
+{% set tun_dns_hijack = tun['dns-hijack'] | default(['0.0.0.0:53']) %}
+  dns-hijack:
+{% for address in tun_dns_hijack %}
+    - {{ address | tojson }}
+{% endfor %}
+  # auto-route: 是否自动配置路由。
+  # 取值:
+  # - true: 自动配置（常用）。
+  # - false: 手动配置。
+  auto-route: {{ tun['auto-route'] | default(true) | tojson }}
+  # auto-detect-interface: 自动识别出口网卡。
+  # 取值:
+  # - true: 自动（默认）。
+  # - false: 手动指定 interface-name。
+  auto-detect-interface: {{ tun['auto-detect-interface'] | default(true) | tojson }}
+
+  # mtu: 最大传输单元。
+  # 取值:
+  # - 0: 使用默认。
+  # - 正整数: 自定义 MTU。
+  mtu: {{ tun.mtu | default(0) | tojson }}
+  # gso: 是否启用 GSO（Linux）。
+  # 取值:
+  # - true: 启用。
+  # - false: 关闭（默认）。
+  gso: {{ tun.gso | default(false) | tojson }}
+  # gso-max-size: GSO 最大分段大小。
+  # 取值: 0 或正整数。
+  gso-max-size: {{ tun['gso-max-size'] | default(0) | tojson }}
+  # inet6-address: TUN IPv6 地址前缀列表。
+  # 取值: IPv6 CIDR 列表。
+{% set tun_inet6_address = tun['inet6-address'] | default(['fdfe:dcba:9876::1/126']) %}
+  inet6-address:
+{% for cidr in tun_inet6_address %}
+    - {{ cidr | tojson }}
+{% endfor %}
+  # iproute2-table-index: iproute2 表索引（Linux）。
+  # 取值: 0（默认）或自定义表号。
+  iproute2-table-index: {{ tun['iproute2-table-index'] | default(0) | tojson }}
+  # iproute2-rule-index: iproute2 规则索引（Linux）。
+  # 取值: 0（默认）或自定义规则号。
+  iproute2-rule-index: {{ tun['iproute2-rule-index'] | default(0) | tojson }}
+  # auto-redirect: 自动配置 iptables 重定向（Linux）。
+  # 取值:
+  # - true: 自动配置。
+  # - false: 关闭（默认）。
+  auto-redirect: {{ tun['auto-redirect'] | default(true) | tojson }}
+  # auto-redirect-input-mark: 输入方向 mark。
+  # 取值: 0（默认）或自定义 mark。
+  auto-redirect-input-mark: {{ tun['auto-redirect-input-mark'] | default(0) | tojson }}
+  # auto-redirect-output-mark: 输出方向 mark。
+  # 取值: 0（默认）或自定义 mark。
+  auto-redirect-output-mark: {{ tun['auto-redirect-output-mark'] | default(0) | tojson }}
+  # loopback-address: 回环地址列表。
+  # 取值: IP 列表。
+  loopback-address: {{ tun['loopback-address'] | default([]) | tojson }}
+  # strict-route: 强制所有流量走 TUN。
+  # 取值:
+  # - true: 强制（可能导致本机服务不可达）。
+  # - false: 不强制（默认）。
+  strict-route: {{ tun['strict-route'] | default(false) | tojson }}
+  # route-address: 自定义路由地址前缀列表。
+  # 取值: CIDR 列表。
+  route-address: {{ tun['route-address'] | default([]) | tojson }}
+  # route-address-set: 路由规则集名称列表。
+  # 取值: 规则集名称数组。
+  route-address-set: {{ tun['route-address-set'] | default([]) | tojson }}
+  # route-exclude-address: 排除路由的地址前缀列表。
+  # 取值: CIDR 列表。
+  route-exclude-address: {{ tun['route-exclude-address'] | default([]) | tojson }}
+  # route-exclude-address-set: 排除路由规则集名称列表。
+  # 取值: 规则集名称数组。
+  route-exclude-address-set: {{ tun['route-exclude-address-set'] | default([]) | tojson }}
+  # include-interface: 仅路由指定网卡。
+  # 取值: 网卡名数组。
+  include-interface: {{ tun['include-interface'] | default([]) | tojson }}
+  # exclude-interface: 排除路由网卡。
+  # 取值: 网卡名数组。
+  exclude-interface: {{ tun['exclude-interface'] | default([]) | tojson }}
+  # include-uid: 仅路由指定 UID（Linux）。
+  # 取值: UID 数组。
+  include-uid: {{ tun['include-uid'] | default([]) | tojson }}
+  # include-uid-range: 仅路由指定 UID 范围。
+  # 取值: 范围字符串数组，如 "1000:2000"。
+  include-uid-range: {{ tun['include-uid-range'] | default([]) | tojson }}
+  # exclude-uid: 排除 UID。
+  # 取值: UID 数组。
+  exclude-uid: {{ tun['exclude-uid'] | default([]) | tojson }}
+  # exclude-uid-range: 排除 UID 范围。
+  # 取值: 范围字符串数组。
+  exclude-uid-range: {{ tun['exclude-uid-range'] | default([]) | tojson }}
+  # include-mac-address: 仅路由指定 MAC 地址；需要 auto-route。
+  # 取值: MAC 地址数组。
+  include-mac-address: {{ tun['include-mac-address'] | default([]) | tojson }}
+  # exclude-mac-address: 排除指定 MAC 地址；需要 auto-route。
+  # 取值: MAC 地址数组。
+  exclude-mac-address: {{ tun['exclude-mac-address'] | default([]) | tojson }}
+  # exclude-src-port: 排除源端口列表。
+  # 取值: 端口数组。
+  exclude-src-port: {{ tun['exclude-src-port'] | default([]) | tojson }}
+  # exclude-src-port-range: 排除源端口范围。
+  # 取值: 范围字符串数组，如 "1000:2000"。
+  exclude-src-port-range: {{ tun['exclude-src-port-range'] | default([]) | tojson }}
+  # exclude-dst-port: 排除目标端口列表。
+  # 取值: 端口数组。
+  exclude-dst-port: {{ tun['exclude-dst-port'] | default([]) | tojson }}
+  # exclude-dst-port-range: 排除目标端口范围。
+  # 取值: 范围字符串数组。
+  exclude-dst-port-range: {{ tun['exclude-dst-port-range'] | default([]) | tojson }}
+  # include-android-user: Android 用户 ID 白名单。
+  # 取值: 用户 ID 数组。
+  include-android-user: {{ tun['include-android-user'] | default([]) | tojson }}
+  # include-package: Android 包名白名单。
+  # 取值: 包名数组。
+  include-package: {{ tun['include-package'] | default([]) | tojson }}
+  # exclude-package: Android 包名黑名单。
+  # 取值: 包名数组。
+  exclude-package: {{ tun['exclude-package'] | default([]) | tojson }}
+  # endpoint-independent-nat: 端点无关 NAT。
+  # 取值:
+  # - true: 兼容性更好（UDP）。
+  # - false: 关闭（默认）。
+  endpoint-independent-nat: {{ tun['endpoint-independent-nat'] | default(true) | tojson }}
+  # udp-timeout: UDP 超时（秒）。
+  # 取值: 0（默认）或正整数。
+  udp-timeout: {{ tun['udp-timeout'] | default(30) | tojson }}
+  # disable-icmp-forwarding: 禁用 ICMP 转发。
+  # 取值:
+  # - true: 禁用。
+  # - false: 启用（默认）。
+  disable-icmp-forwarding: {{ tun['disable-icmp-forwarding'] | default(false) | tojson }}
+  # file-descriptor: 传入已有 TUN FD。
+  # 取值: 0（默认）或已打开 FD。
+  file-descriptor: {{ tun['file-descriptor'] | default(0) | tojson }}
+
+  # inet4-route-address: IPv4 自定义路由列表（旧写法）。
+  # 取值: CIDR 列表。
+  inet4-route-address: {{ tun['inet4-route-address'] | default([]) | tojson }}
+  # inet6-route-address: IPv6 自定义路由列表（旧写法）。
+  # 取值: CIDR 列表。
+  inet6-route-address: {{ tun['inet6-route-address'] | default([]) | tojson }}
+  # inet4-route-exclude-address: IPv4 排除路由列表（旧写法）。
+  # 取值: CIDR 列表。
+  inet4-route-exclude-address: {{ tun['inet4-route-exclude-address'] | default([]) | tojson }}
+  # inet6-route-exclude-address: IPv6 排除路由列表（旧写法）。
+  # 取值: CIDR 列表。
+  inet6-route-exclude-address: {{ tun['inet6-route-exclude-address'] | default([]) | tojson }}
+
+  # recvmsgx: macOS recvmsgx 优化开关。
+  # 取值:
+  # - true: 启用（默认）。
+  # - false: 关闭。
+  recvmsgx: {{ tun.recvmsgx | default(true) | tojson }}
+  # sendmsgx: macOS sendmsgx 优化开关。
+  # 取值:
+  # - true: 启用（可能触发问题）。
+  # - false: 关闭（默认）。
+  sendmsgx: {{ tun.sendmsgx | default(false) | tojson }}
+
+# =========================
+# Sniffer（嗅探）
+# =========================
+sniffer:
+  # enable: 是否启用嗅探。
+  # 取值:
+  # - true: 启用。
+  # - false: 关闭（默认）。
+  enable: {{ sniffer.enable | default(true) | tojson }}
+  # override-destination: 是否用嗅探结果覆盖访问目标。
+  # 取值:
+  # - true: 覆盖（默认）。
+  # - false: 不覆盖。
+  # 最好不覆盖。因为有些报文的 SNI/Host 与实际访问目标不符，覆盖后可能导致连接失败。
+  override-destination: {{ sniffer['override-destination'] | default(false) | tojson }}
+  # sniffing: 已废弃的协议列表（tls/http 等）。
+  # 取值: [] 或协议名数组。
+  sniffing: {{ sniffer.sniffing | default([]) | tojson }}
+  # force-domain: 强制嗅探的域名列表。
+  # 取值: [] 或域名数组。
+  force-domain: {{ sniffer['force-domain'] | default([]) | tojson }}
+  # skip-src-address: 跳过嗅探的源 IP 列表。
+  # 取值: [] 或 CIDR 数组。
+  skip-src-address: {{ sniffer['skip-src-address'] | default([]) | tojson }}
+  # skip-dst-address: 跳过嗅探的目标 IP 列表。
+  # 取值: [] 或 CIDR 数组。
+  skip-dst-address: {{ sniffer['skip-dst-address'] | default([]) | tojson }}
+  # skip-domain: 跳过嗅探的域名列表。
+  # 取值: [] 或域名数组。
+  skip-domain: {{ sniffer['skip-domain'] | default([]) | tojson }}
+  # port-whitelist: 仅嗅探的端口白名单。
+  # 取值: [] 或端口/端口段数组。
+  port-whitelist: {{ sniffer['port-whitelist'] | default([]) | tojson }}
+  # force-dns-mapping: 强制 DNS 映射嗅探。
+  # 取值:
+  # - true: 强制（默认）。
+  # - false: 不强制。
+  force-dns-mapping: {{ sniffer['force-dns-mapping'] | default(true) | tojson }}
+  # parse-pure-ip: 对纯 IP 流量强制嗅探。
+  # 取值:
+  # - true: 强制（默认）。
+  # - false: 不强制。
+  parse-pure-ip: {{ sniffer['parse-pure-ip'] | default(true) | tojson }}
+  # sniff: 按协议自定义嗅探配置。
+  # 取值: map，key 为协议名（TLS/HTTP/QUIC）。
+  # 示例:
+  #   TLS:
+  #     ports: ["443","8443"]
+  #     override-destination: true
+  #   HTTP:
+  #     ports: ["80","8080-8880"]
+  #     override-destination: false
+{% set sniff_config = sniffer.sniff | default({}) %}
+{% set sniff_tls = sniff_config.TLS | default({}) %}
+{% set sniff_quic = sniff_config.QUIC | default({}) %}
+{% set sniff_http = sniff_config.HTTP | default({}) %}
+  sniff:
+    TLS:
+      ports: {{ sniff_tls.ports | default(['443', '8443']) | tojson }}
+{% if sniff_tls['override-destination'] is defined %}
+      override-destination: {{ sniff_tls['override-destination'] | tojson }}
+{% endif %}
+    QUIC:
+      ports: {{ sniff_quic.ports | default(['443', '8443']) | tojson }}
+{% if sniff_quic['override-destination'] is defined %}
+      override-destination: {{ sniff_quic['override-destination'] | tojson }}
+{% endif %}
+    HTTP:
+      ports: {{ sniff_http.ports | default(['80', '8080-8880']) | tojson }}
+{% if sniff_http['override-destination'] is defined %}
+      override-destination: {{ sniff_http['override-destination'] | tojson }}
+{% endif %}
+{% for protocol_name, protocol_config in sniff_config.items() %}
+{% if protocol_name not in ['TLS', 'QUIC', 'HTTP'] %}
+    {{ protocol_name }}:
+{% if protocol_config.ports is defined %}
+      ports: {{ protocol_config.ports | tojson }}
+{% endif %}
+{% if protocol_config['override-destination'] is defined %}
+      override-destination: {{ protocol_config['override-destination'] | tojson }}
+{% endif %}
+{% endif %}
+{% endfor %}
+
+# =========================
+# TUIC 入站服务器（非客户端常用）
+# =========================
+tuic-server:
+  # enable: 是否启用 TUIC 服务器。
+  # 取值:
+  # - true: 启用。
+  # - false: 关闭（默认）。
+  enable: {{ tuic_server.enable | default(false) | tojson }}
+  # listen: 监听地址。
+  # 取值: "host:port" 或空字符串。
+  listen: {{ tuic_server.listen | default('') | tojson }}
+  # token: 认证 token 列表。
+  # 取值: [] 或 token 数组。
+  token: {{ tuic_server.token | default([]) | tojson }}
+  # users: 用户字典（用户名: 密码/Token）。
+  # 取值: {} 或 map。
+  users: {{ tuic_server.users | default({}) | tojson }}
+  # certificate: 证书路径或 PEM 内容。
+  # 取值: "" 或路径/PEM。
+  certificate: {{ tuic_server.certificate | default('') | tojson }}
+  # private-key: 私钥路径或 PEM 内容。
+  # 取值: "" 或路径/PEM。
+  private-key: {{ tuic_server['private-key'] | default('') | tojson }}
+  # congestion-controller: 拥塞控制算法。
+  # 取值: "" 或 bbr/cubic 等。
+  congestion-controller: {{ tuic_server['congestion-controller'] | default('') | tojson }}
+  # max-idle-time: 最大空闲时间（毫秒）。
+  # 取值: 正整数。
+  max-idle-time: {{ tuic_server['max-idle-time'] | default(15000) | tojson }}
+  # authentication-timeout: 鉴权超时（毫秒）。
+  # 取值: 正整数。
+  authentication-timeout: {{ tuic_server['authentication-timeout'] | default(1000) | tojson }}
+  # alpn: ALPN 列表。
+  # 取值: 协议数组，如 ["h3"]。
+{% set tuic_server_alpn = tuic_server.alpn | default(['h3']) %}
+  alpn:
+{% for alpn_item in tuic_server_alpn %}
+    - {{ alpn_item | tojson }}
+{% endfor %}
+  # max-udp-relay-packet-size: UDP 转发最大包大小。
+  # 取值: 正整数。
+  max-udp-relay-packet-size: {{ tuic_server['max-udp-relay-packet-size'] | default(1500) | tojson }}
+  # cwnd: 初始拥塞窗口。
+  # 取值: 0（默认）或正整数。
+  cwnd: {{ tuic_server.cwnd | default(0) | tojson }}
+
+# =========================
+# IPTables（Linux 透明代理）
+# =========================
+iptables:
+  # enable: 是否启用 iptables。
+  # 取值:
+  # - true: 启用（需要 root）。
+  # - false: 关闭（默认）。
+  enable: {{ iptables.enable | default(true) | tojson }}
+  # inbound-interface: 入站接口名称。
+  # 取值: 网卡名。
+  inbound-interface: {{ iptables['inbound-interface'] | default('lo') | tojson }}
+  # bypass: 绕过规则列表（IP/CIDR）。
+  # 取值: [] 或 CIDR 列表。
+  bypass: {{ iptables.bypass | default([]) | tojson }}
+  # dns-redirect: 是否重定向 DNS 请求。
+  # 取值:
+  # - true: 重定向（默认）。
+  # - false: 不重定向。
+  dns-redirect: {{ iptables['dns-redirect'] | default(true) | tojson }}
+
+# =========================
+# 实验性配置
+# =========================
+experimental:
+  # fingerprints: 实验性指纹列表。
+  # 取值: [] 或指纹字符串数组。
+  fingerprints: {{ experimental.fingerprints | default([]) | tojson }}
+  # quic-go-disable-gso: 禁用 quic-go GSO。
+  # 取值:
+  # - true: 禁用。
+  # - false: 启用（默认）。
+  quic-go-disable-gso: {{ experimental['quic-go-disable-gso'] | default(false) | tojson }}
+  # quic-go-disable-ecn: 禁用 quic-go ECN。
+  # 取值:
+  # - true: 禁用（默认）。
+  # - false: 启用。
+  quic-go-disable-ecn: {{ experimental['quic-go-disable-ecn'] | default(true) | tojson }}
+  # dialer-ip4p-convert: 启用 IP4P 地址转换。
+  # 取值:
+  # - true: 启用。
+  # - false: 关闭（默认）。
+  dialer-ip4p-convert: {{ experimental['dialer-ip4p-convert'] | default(false) | tojson }}
+
+# =========================
+# Clash for Android 兼容配置
+# =========================
+clash-for-android:
+  # append-system-dns: 是否追加系统 DNS。
+  # 取值:
+  # - true: 追加。
+  # - false: 不追加（默认）。
+  append-system-dns: {{ clash_for_android['append-system-dns'] | default(false) | tojson }}
+  # ui-subtitle-pattern: UI 子标题模板。
+  # 取值: "" 或模板字符串，如 "{% raw %}{{.Traffic}} / {{.Time}}{% endraw %}"。
+  ui-subtitle-pattern: {{ clash_for_android['ui-subtitle-pattern'] | default('{{.Traffic}} / {{.Time}}') | tojson }}
+
+# enable model auto update, the default is false
+lgbm-auto-update: {{ clash_config['lgbm-auto-update'] | default(true) | tojson }}
+# model auto update interval, the default is 72 (hours)
+lgbm-update-interval: {{ clash_config['lgbm-update-interval'] | default(24) | tojson }}
+# model update url
+lgbm-url: {{ clash_config['lgbm-url'] | default('https://github.com/vernesong/mihomo/releases/download/LightGBM-Model/Model-large.bin') | tojson }}
+
+# 代理配置
+proxy-providers:
+{% for provider_name, provider in (proxy_providers | default({})).items() %}
+{% set provider_type = provider.type | default('http') %}
+{% set provider_header = provider.header | default({'User-Agent': ['mihomo/1.19.18']}) %}
+{% set health_check = provider['health-check'] | default({'enable': true, 'url': 'https://www.gstatic.com/generate_204', 'interval': 300, 'timeout': 5000, 'lazy': false, 'expected-status': 204}) %}
+  {{ provider_name }}:
+    # type: http/file/inline
+    # - http: 订阅链接（最常用）
+    # - file: 本地文件
+    # - inline: 内联节点列表
+    type: {{ provider_type | yaml_inline }}
+{% if provider_type == 'http' %}
+    # url: 订阅地址（type=http 时必填）
+    # 默认: ""（不设置）
+    url: {{ provider.url | default('') | yaml_inline }}
+{% endif %}
+{% if provider_type in ['http', 'file'] %}
+    # path: 本地缓存路径（可选）
+    # 默认: 空时自动存到 homedir 的 proxies 文件夹，文件名为 url 的 md5
+    path: {{ provider.path | default('') | yaml_inline }}
+{% endif %}
+{% if provider_type == 'inline' %}
+    # payload: type=inline 时使用的内联节点列表
+{% if provider.payload | default([]) %}
+    payload:
+{{ provider.payload | yaml_block | indent(6, true) }}
+{% else %}
+    payload: []
+{% endif %}
+{% endif %}
+{% if provider_type == 'http' %}
+    interval: {{ provider.interval | default(3600) | yaml_inline }}
+    size-limit: {{ provider['size-limit'] | default(0) | yaml_inline }}
+    # age-secret-key: 用于解密 age official ASCII armor 格式的 provider 内容。
+    # 支持 x25519 与 mlkem768-x25519 hybrid post-quantum recipient 对应的 secret key。
+    age-secret-key: {{ provider['age-secret-key'] | default('') | yaml_inline }}
+    proxy: {{ provider.proxy | default('DIRECT') | yaml_inline }}
+{% endif %}
+    # filter: 正则过滤（保留匹配的节点名）
+    # 默认: ""
+    filter: {{ provider.filter | default('') | yaml_inline }}
+    # exclude-filter: 反向过滤（排除匹配的节点名）
+    # 默认: ""
+    exclude-filter: {{ provider['exclude-filter'] | default('') | yaml_inline }}
+    # exclude-type: 排除节点类型（如 ss/trojan/vmess/vless/hysteria/tuic）
+    # 默认: ""
+    exclude-type: {{ provider['exclude-type'] | default('') | yaml_inline }}
+{% if provider_type == 'http' %}
+    # header: 自定义请求头
+    # 默认: 空
+{% if provider_header %}
+    header:
+      # User-Agent: 自定义 UA（默认 mihomo/1.19.18，数据可覆盖）
+{% if provider_header['User-Agent'] is defined %}
+{% if provider_header['User-Agent'] %}
+      User-Agent:
+{% for user_agent in provider_header['User-Agent'] %}
+        - {{ user_agent | yaml_inline }}
+{% endfor %}
+{% else %}
+      User-Agent: []
+{% endif %}
+{% endif %}
+      # Authorization: 认证头（如 token）
+{% if provider_header.Authorization is defined %}
+{% if provider_header.Authorization %}
+      Authorization:
+{% for authorization in provider_header.Authorization %}
+        - {{ authorization | yaml_inline }}
+{% endfor %}
+{% else %}
+      Authorization: []
+{% endif %}
+{% else %}
+      # Authorization:
+      #   - "token xxxx"
+{% endif %}
+      # 其他自定义 HTTP Header（如 Accept / X-Age-Public-Key 等）。
+{% for header_name, header_values in provider_header.items() %}
+{% if header_name not in ['User-Agent', 'Authorization'] %}
+{% if header_values is sequence and header_values is not string %}
+      {{ header_name | yaml_inline }}:
+{% for header_value in header_values %}
+        - {{ header_value | yaml_inline }}
+{% endfor %}
+{% else %}
+      {{ header_name | yaml_inline }}: {{ header_values | yaml_inline }}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+    # dialer-proxy: provider 内节点出站代理
+    # 默认: ""
+    dialer-proxy: {{ provider['dialer-proxy'] | default('') | yaml_inline }}
+    # 节点健康检查（默认开启，数据可覆盖/关闭 enable: false）
+{% if health_check %}
+    health-check:
+      # enable: 是否启用
+      enable: {{ health_check.enable | default(true) | yaml_inline }}
+      # url: 检测 URL
+      url: {{ health_check.url | default('https://www.gstatic.com/generate_204') | yaml_inline }}
+      # interval: 检测间隔（秒）
+      interval: {{ health_check.interval | default(300) | yaml_inline }}
+      # timeout: 检测超时（毫秒）
+      timeout: {{ health_check.timeout | default(5000) | yaml_inline }}
+      # lazy: 懒加载检测
+      lazy: {{ health_check.lazy | default(false) | yaml_inline }}
+      # expected-status: 期望状态码（可写 200/204/200-399）
+      expected-status: {{ health_check['expected-status'] | default(204) | yaml_inline }}
+{% endif %}
+    # override: 覆写节点配置（对 provider 内所有节点生效）
+{% if provider.override is defined and provider.override %}
+    override:
+      # tfo: TCP Fast Open
+      # 默认: 不覆盖（继承节点）
+{% if provider.override.tfo is defined %}
+      tfo: {{ provider.override.tfo | yaml_inline }}
+{% endif %}
+      # mptcp: 多路径 TCP
+      # 默认: 不覆盖
+{% if provider.override.mptcp is defined %}
+      mptcp: {{ provider.override.mptcp | yaml_inline }}
+{% endif %}
+      # udp: 是否启用 UDP
+      # 默认: 不覆盖
+{% if provider.override.udp is defined %}
+      udp: {{ provider.override.udp | yaml_inline }}
+{% endif %}
+      # udp-over-tcp: UDP over TCP
+      # 默认: 不覆盖
+{% if provider.override['udp-over-tcp'] is defined %}
+      udp-over-tcp: {{ provider.override['udp-over-tcp'] | yaml_inline }}
+{% endif %}
+      # down/up: 带宽限制（字符串，如 "50 Mbps"）
+      # 默认: 不覆盖
+{% if provider.override.down is defined %}
+      down: {{ provider.override.down | yaml_inline }}
+{% endif %}
+{% if provider.override.up is defined %}
+      up: {{ provider.override.up | yaml_inline }}
+{% endif %}
+      # dialer-proxy: 节点出站代理
+      # 默认: 不覆盖
+{% if provider.override['dialer-proxy'] is defined %}
+      dialer-proxy: {{ provider.override['dialer-proxy'] | yaml_inline }}
+{% endif %}
+      # skip-cert-verify: 跳过证书校验
+      # 默认: 不覆盖
+{% if provider.override['skip-cert-verify'] is defined %}
+      skip-cert-verify: {{ provider.override['skip-cert-verify'] | yaml_inline }}
+{% endif %}
+      # name-cert-verify: 仅修改证书 DNSName 校验目标，不修改 SNI。
+      # 默认: 不覆盖
+{% if provider.override['name-cert-verify'] is defined %}
+      name-cert-verify: {{ provider.override['name-cert-verify'] | yaml_inline }}
+{% endif %}
+      # interface-name: 指定出口网卡
+      # 默认: 不覆盖
+{% if provider.override['interface-name'] is defined %}
+      interface-name: {{ provider.override['interface-name'] | yaml_inline }}
+{% endif %}
+      # routing-mark: Linux fwmark
+      # 默认: 不覆盖
+{% if provider.override['routing-mark'] is defined %}
+      routing-mark: {{ provider.override['routing-mark'] | yaml_inline }}
+{% endif %}
+      # ip-version: IP 版本偏好（dual/ipv4/ipv6/ipv4-prefer/ipv6-prefer）
+      # 默认: 不覆盖
+{% if provider.override['ip-version'] is defined %}
+      ip-version: {{ provider.override['ip-version'] | yaml_inline }}
+{% endif %}
+      # additional-prefix/suffix: 节点名称前后缀
+      # 默认: 不覆盖
+{% if provider.override['additional-prefix'] is defined %}
+      additional-prefix: {{ provider.override['additional-prefix'] | yaml_inline }}
+{% endif %}
+{% if provider.override['additional-suffix'] is defined %}
+      additional-suffix: {{ provider.override['additional-suffix'] | yaml_inline }}
+{% endif %}
+      # proxy-name: 正则替换节点名（可多条）
+{% if provider.override['proxy-name'] is defined and provider.override['proxy-name'] %}
+      proxy-name:
+{% for rename_rule in provider.override['proxy-name'] %}
+        - pattern: {{ rename_rule.pattern | default('') | yaml_inline }}
+          target: {{ rename_rule.target | default('') | yaml_inline }}
+{% endfor %}
+{% else %}
+      proxy-name:
+        # 全角空格、半角空格、Tab 等连续空白统一成一个半角空格
+        - pattern: '[\s\x{3000}]+'
+          target: ' '
+        # 删除名称开头的空格
+        - pattern: '^ +'
+          target: ''
+        # 删除名称结尾的空格
+        - pattern: ' +$'
+          target: ''
+{% endif %}
+      # override-expr: yq v4 风格的配置覆盖子集；数组项按顺序执行，
+      # 且晚于上面的固定字段 override。
+      # 示例:
+      # - '.name = "[provider] " + .name'
+      # - '.plugin-opts.mode = "tls"'
+      # - '.alpn[] |= upcase'
+      # - 'del(.skip-cert-verify)'
+      # - '.name = (.name | trim | upcase)'
+{% if provider.override['override-expr'] is defined %}
+      override-expr: {{ provider.override['override-expr'] | default([]) | yaml_inline }}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+proxies: {{ clash_config.proxies | default([]) | tojson }}
+
+# =========================
+# proxy-groups: 策略组
+# =========================
+proxy-groups:
+{% for group in (proxy_groups | default([])) %}
+  - proxies: {{ group.proxies | default([]) | yaml_inline }}
+    use: {{ group.use | default([]) | yaml_inline }}
+    filter: {{ group.filter | default('') | yaml_inline }}
+    exclude-filter: {{ group['exclude-filter'] | default('(?i)(套餐|剩余|剩餘|流量|用量|已用|可用|余额|餘額|到期|过期|過期|有效期|有效期限|订阅|訂閱|续费|續費|重置|重設|更新订阅|更新訂閱|自动续费|自動續費|流量包|流量套餐|流量计划|流量計劃|流量使用|\\b(expire|expired|expiration|expiry|traffic|quota|usage|used|remaining|remain|balance|valid|validity|subscription|subscribe|renew|renewal|reset|bandwidth|left)\\b|\\bdata\\s*(plan|package|usage|quota|left|remaining)\\b|\\bauto\\s*renew(al)?\\b|\\b\\d+(\\.\\d+)?\\s*(KB|MB|GB|TB)\\s*(left|remaining|used|quota)\\b)') | yaml_inline }}
+    exclude-type: {{ group['exclude-type'] | default('') | yaml_inline }}
+    url: {{ group.url | default('https://www.gstatic.com/generate_204') | yaml_inline }}
+    interval: {{ group.interval | default(60) | yaml_inline }}
+    timeout: {{ group.timeout | default(2000) | yaml_inline }}
+    expected-status: {{ group['expected-status'] | default(204) | yaml_inline }}
+    max-failed-times: {{ group['max-failed-times'] | default(5) | yaml_inline }}
+    lazy: {{ group.lazy | default(false) | yaml_inline }}
+    disable-udp: {{ group['disable-udp'] | default(false) | yaml_inline }}
+    # default-selected: select 策略组默认选择的节点。
+    # 为空或节点名不存在时，Mihomo 选择组内第一个节点。
+    default-selected: {{ group['default-selected'] | default('') | yaml_inline }}
+    include-all: {{ group['include-all'] | default(true) | yaml_inline }}
+    include-all-providers: {{ group['include-all-providers'] | default(true) | yaml_inline }}
+    include-all-proxies: {{ group['include-all-proxies'] | default(true) | yaml_inline }}
+    hidden: {{ group.hidden | default(false) | yaml_inline }}
+    icon: {{ group.icon | default('') | yaml_inline }}
+    tolerance: {{ group.tolerance | default(1000) | yaml_inline }}
+    strategy: {{ group.strategy | default('sticky-sessions') | yaml_inline }}
+    empty-fallback: {{ group['empty-fallback'] | default('REJECT') | yaml_inline }}
+    policy-priority: {{ group['policy-priority'] | default('') | yaml_inline }}
+    uselightgbm: {{ group.uselightgbm | default(true) | yaml_inline }}
+    collectdata: {{ group.collectdata | default(true) | yaml_inline }}
+    sample-rate: {{ group['sample-rate'] | default(1) | yaml_inline }}
+    prefer-asn: {{ group['prefer-asn'] | default(true) | yaml_inline }}
+    name: {{ group.name | default('') | yaml_inline }}
+    type: {{ group_overrides.type | default(group.type) | default('select') | yaml_inline }}
+{% endfor %}
+# 规则配置
+rule-providers:
+{% for provider_name, provider in (rule_providers | default({})).items() %}
+{% set rule_provider_type = provider.type | default('http') %}
+  {{ provider_name }}:
+    # behavior: classical / domain / ipcidr
+    behavior: {{ provider.behavior | default('classical') | yaml_inline }}
+{% if rule_provider_type != 'inline' %}
+    # interval: 更新间隔（秒）
+    interval: {{ provider.interval | default(259200) | yaml_inline }}
+    # path: 本地缓存路径；type=http/file 时使用
+    path: {{ provider.path | default('') | yaml_inline }}
+{% endif %}
+    # type: http / file / inline
+    type: {{ rule_provider_type | yaml_inline }}
+{% if rule_provider_type == 'http' %}
+    # url: 远程规则地址
+    url: {{ provider.url | default('') | yaml_inline }}
+    # proxy: 下载规则时使用的代理
+    proxy: {{ provider.proxy | default('DIRECT') | yaml_inline }}
+    # size-limit: 下载文件大小限制；0 表示不限制
+    size-limit: {{ provider['size-limit'] | default(0) | yaml_inline }}
+{% endif %}
+{% if provider.format is defined %}
+    # format: yaml / text / mrs
+    format: {{ provider.format | yaml_inline }}
+{% endif %}
+{% if rule_provider_type != 'inline' and provider['path-in-bundle'] is defined %}
+    # path-in-bundle: 本地文件不存在时，可从 Home Dir/BundleMRS.7z 解压指定路径。
+    path-in-bundle: {{ provider['path-in-bundle'] | yaml_inline }}
+{% endif %}
+{% if rule_provider_type == 'inline' %}
+    # payload: inline rule-provider 的规则内容
+    payload: {{ provider.payload | default([]) | yaml_inline }}
+{% endif %}
+{% endfor %}
+sub-rules:
+{% for sub_rule_name, sub_rule_items in (sub_rules | default({})).items() %}
+  {{ sub_rule_name | yaml_inline }}:
+{% for rule in sub_rule_items %}
+    - {{ rule | yaml_inline }}
+{% endfor %}
+{% endfor %}
+rules:
+{% for rule in (rules | default([])) %}
+  - {{ rule | yaml_inline }}
+{% endfor %}

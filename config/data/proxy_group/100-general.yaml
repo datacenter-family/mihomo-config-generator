@@ -1,0 +1,766 @@
+# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
+
+proxy-groups:
+  - name: "🧭 [GENERAL]通用代理服务"
+    type: fallback
+    interval: 5
+    proxies:
+      - __[GENERAL][HI]高质量线路
+      - __[GENERAL][STD]标准线路
+      - __[BACKUP][GLOBAL]全局备用线路
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+
+  - name: __[GENERAL][HI]高质量线路
+    type: url-test
+    filter: '(?i)(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)'
+
+  - name: __[GENERAL][STD]标准线路
+    type: url-test
+    filter: '(?i)(BGP|Anycast|多线BGP|多線BGP|三网BGP|三網BGP|中转|中轉|中继|中繼|转发|轉發|转接|轉接|Relay|Transit|Forward|Forwarding|Proxy[ _-]*Relay|隧道|Tunnel|Tunnelled|CN2[ _-]*GT|\bCN2\b|\bCMI\b|China[ _-]*Mobile[ _-]*International|4837|AS4837|CU[ _-]*4837|联通4837|聯通4837|\b163\b|AS4134|CT[ _-]*163|电信163|電信163|NTT|AS2914|PCCW|PCCW[ _-]*Global|HGC|HKT|IIJ|SoftBank|HiNet|Arelion|Cogent|GTT|Level3|Lumen|HE\.NET|Hurricane|Zayo|Telstra|TATA|Tata[ _-]*Communications|Equinix|\bIXP?\b|Peering|Peer|Global[ _-]*Transit|IP[ _-]*Transit|国际线路|國際線路|国际出口|國際出口|骨干|骨幹|Backbone|标准|標準|Standard|普通优化|普通優化)'
+
+rule-providers:
+  1337x_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/1337x/1337x_domain.yaml
+    path: ./rules/1337x_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  1337x_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/1337x/1337x_classical_no_resolve.yaml
+    path: ./rules/1337x_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  amp_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/amp/amp_domain.yaml
+    path: ./rules/amp_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  amp_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/amp/amp_classical_no_resolve.yaml
+    path: ./rules/amp_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  anonv_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/anonv/anonv_domain.yaml
+    path: ./rules/anonv_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  anonv_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/anonv/anonv_classical_no_resolve.yaml
+    path: ./rules/anonv_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  apkcombo_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/apkcombo/apkcombo_domain.yaml
+    path: ./rules/apkcombo_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  apkcombo_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/apkcombo/apkcombo_classical_no_resolve.yaml
+    path: ./rules/apkcombo_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  apkpure_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/apkpure/apkpure_domain.yaml
+    path: ./rules/apkpure_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  apkpure_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/apkpure/apkpure_classical_no_resolve.yaml
+    path: ./rules/apkpure_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  appledaily_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/appledaily/appledaily_domain.yaml
+    path: ./rules/appledaily_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  appledaily_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/appledaily/appledaily_classical_no_resolve.yaml
+    path: ./rules/appledaily_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  asahi_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/asahi/asahi_domain.yaml
+    path: ./rules/asahi_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  asahi_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/asahi/asahi_classical_no_resolve.yaml
+    path: ./rules/asahi_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  chromecast_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/chromecast/chromecast_domain.yaml
+    path: ./rules/chromecast_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  chromecast_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/chromecast/chromecast_classical_no_resolve.yaml
+    path: ./rules/chromecast_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  comodo_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/comodo/comodo_domain.yaml
+    path: ./rules/comodo_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  comodo_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/comodo/comodo_classical_no_resolve.yaml
+    path: ./rules/comodo_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  direct_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/direct/direct_domain.yaml
+    path: ./rules/direct_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  direct_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/direct/direct_classical_no_resolve.yaml
+    path: ./rules/direct_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  ebay_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/ebay/ebay_domain.yaml
+    path: ./rules/ebay_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  ebay_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/ebay/ebay_classical_no_resolve.yaml
+    path: ./rules/ebay_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  google_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/google/google_domain.yaml
+    path: ./rules/google_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  google_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/google/google_classical_no_resolve.yaml
+    path: ./rules/google_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlecn_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlecn/googlecn_domain.yaml
+    path: ./rules/googlecn_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlecn_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlecn/googlecn_classical_no_resolve.yaml
+    path: ./rules/googlecn_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlecnproxyip_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlecnproxyip/googlecnproxyip_domain.yaml
+    path: ./rules/googlecnproxyip_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlecnproxyip_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlecnproxyip/googlecnproxyip_classical_no_resolve.yaml
+    path: ./rules/googlecnproxyip_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googledns_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googledns/googledns_domain.yaml
+    path: ./rules/googledns_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googledns_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googledns/googledns_classical_no_resolve.yaml
+    path: ./rules/googledns_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googleearth_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googleearth/googleearth_domain.yaml
+    path: ./rules/googleearth_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googleearth_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googleearth/googleearth_classical_no_resolve.yaml
+    path: ./rules/googleearth_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlefcm_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlefcm/googlefcm_domain.yaml
+    path: ./rules/googlefcm_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlefcm_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlefcm/googlefcm_classical_no_resolve.yaml
+    path: ./rules/googlefcm_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hongkong_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hongkong/hongkong_domain.yaml
+    path: ./rules/hongkong_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  hongkong_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/hongkong/hongkong_classical_no_resolve.yaml
+    path: ./rules/hongkong_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  intercom_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/intercom/intercom_domain.yaml
+    path: ./rules/intercom_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  intercom_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/intercom/intercom_classical_no_resolve.yaml
+    path: ./rules/intercom_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  line_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/line/line_domain.yaml
+    path: ./rules/line_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  line_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/line/line_classical_no_resolve.yaml
+    path: ./rules/line_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  mailru_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/mailru/mailru_domain.yaml
+    path: ./rules/mailru_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  mailru_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/mailru/mailru_classical_no_resolve.yaml
+    path: ./rules/mailru_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  others_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/others/others_domain.yaml
+    path: ./rules/others_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  others_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/others/others_classical_no_resolve.yaml
+    path: ./rules/others_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  pixnet_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/pixnet/pixnet_domain.yaml
+    path: ./rules/pixnet_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  pixnet_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/pixnet/pixnet_classical_no_resolve.yaml
+    path: ./rules/pixnet_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  protonmail_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/protonmail/protonmail_domain.yaml
+    path: ./rules/protonmail_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  protonmail_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/protonmail/protonmail_classical_no_resolve.yaml
+    path: ./rules/protonmail_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  rarbg_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/rarbg/rarbg_domain.yaml
+    path: ./rules/rarbg_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  rarbg_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/rarbg/rarbg_classical_no_resolve.yaml
+    path: ./rules/rarbg_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  slideshare_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/slideshare/slideshare_domain.yaml
+    path: ./rules/slideshare_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  slideshare_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/slideshare/slideshare_classical_no_resolve.yaml
+    path: ./rules/slideshare_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tmobile_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tmobile/tmobile_domain.yaml
+    path: ./rules/tmobile_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tmobile_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tmobile/tmobile_classical_no_resolve.yaml
+    path: ./rules/tmobile_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  topblockedsites_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/topblockedsites/topblockedsites_domain.yaml
+    path: ./rules/topblockedsites_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  topblockedsites_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/topblockedsites/topblockedsites_classical_no_resolve.yaml
+    path: ./rules/topblockedsites_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  unitedkingdom_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/unitedkingdom/unitedkingdom_domain.yaml
+    path: ./rules/unitedkingdom_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  unitedkingdom_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/unitedkingdom/unitedkingdom_classical_no_resolve.yaml
+    path: ./rules/unitedkingdom_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  unitedstates_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/unitedstates/unitedstates_domain.yaml
+    path: ./rules/unitedstates_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  unitedstates_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/unitedstates/unitedstates_classical_no_resolve.yaml
+    path: ./rules/unitedstates_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  vpn_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/vpn/vpn_domain.yaml
+    path: ./rules/vpn_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  vpn_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/vpn/vpn_classical_no_resolve.yaml
+    path: ./rules/vpn_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  wikimedia_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/wikimedia/wikimedia_domain.yaml
+    path: ./rules/wikimedia_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  wikimedia_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/wikimedia/wikimedia_classical_no_resolve.yaml
+    path: ./rules/wikimedia_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  wikipedia_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/wikipedia/wikipedia_domain.yaml
+    path: ./rules/wikipedia_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  wikipedia_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/wikipedia/wikipedia_classical_no_resolve.yaml
+    path: ./rules/wikipedia_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  xingkongwuxian_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/xingkongwuxian/xingkongwuxian_domain.yaml
+    path: ./rules/xingkongwuxian_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  xingkongwuxian_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/xingkongwuxian/xingkongwuxian_classical_no_resolve.yaml
+    path: ./rules/xingkongwuxian_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+rules:
+  - 'RULE-SET,1337x_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,1337x_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,amp_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,amp_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,anonv_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,anonv_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,apkcombo_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,apkcombo_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,apkpure_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,apkpure_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,appledaily_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,appledaily_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,asahi_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,asahi_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,chromecast_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,chromecast_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,comodo_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,comodo_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,direct_domain,DIRECT'
+  - 'RULE-SET,direct_classical,DIRECT'
+  - 'RULE-SET,ebay_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,ebay_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,google_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,google_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googlecn_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googlecn_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googlecnproxyip_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googlecnproxyip_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googledns_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googledns_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googleearth_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googleearth_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googlefcm_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,googlefcm_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,intercom_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,intercom_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,line_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,line_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,mailru_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,mailru_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,others_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,others_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,pixnet_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,pixnet_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,protonmail_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,protonmail_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,rarbg_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,rarbg_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,slideshare_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,slideshare_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,tmobile_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,tmobile_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,topblockedsites_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,topblockedsites_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,vpn_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,vpn_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,wikimedia_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,wikimedia_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,wikipedia_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,wikipedia_classical,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,xingkongwuxian_domain,🧭 [GENERAL]通用代理服务'
+  - 'RULE-SET,xingkongwuxian_classical,🧭 [GENERAL]通用代理服务'

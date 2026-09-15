@@ -1,0 +1,199 @@
+/**
+ * Wrangler 配置文件
+ *
+ * 详细文档: https://developers.cloudflare.com/workers/wrangler/configuration/
+ *
+ * 本文件用于配置 Cloudflare Workers 的部署设置、路由规则和环境变量等。
+ */
+{
+	// JSON Schema 定义，提供配置项的自动补全和验证
+	"$schema": "node_modules/wrangler/config-schema.json",
+
+	// Worker 名称
+	// 在 Cloudflare Dashboard 中显示的名称
+	// 注意: 名称必须是小写字母、数字和连字符的组合
+	"name": "cf-clash-config",
+
+	// Worker 入口文件（Python 版）
+	"main": "src/entry.py",
+
+	// 兼容性日期
+	// 用于锁定 Workers 运行时的行为版本
+	// 格式: YYYY-MM-DD
+	// 文档: https://developers.cloudflare.com/workers/configuration/compatibility-dates/
+	"compatibility_date": "2025-12-03",
+
+	// Python Workers 兼容性标志（新版入口类风格，entry.py 中 class Default(WorkerEntrypoint)）
+	"compatibility_flags": ["python_workers"],
+
+	// 可观测性配置
+	// 启用后可以在 Cloudflare Dashboard 中查看日志和监控数据
+	"observability": {
+		// 是否启用可观测性功能
+		"enabled": true
+	},
+
+	// 路由配置
+	// 将 Worker 绑定到特定的域名和路径模式
+	// 文档: https://developers.cloudflare.com/workers/configuration/routing/
+	"routes": [
+		{
+			// URL 匹配模式
+			// 支持通配符: * 匹配零个或多个字符
+			// 示例: "clash-config.example.com/*" 匹配该域名下的所有路径
+			"pattern": "clash-config.zxce.org/*",
+
+			// 区域名称（域名）
+			// 必须是已添加到 Cloudflare 账户的域名
+			"zone_name": "zxce.org"
+		}
+	],
+
+	/**
+	 * ============================================
+	 * 以下为可选配置
+	 * ============================================
+	 */
+
+	// 不使用 Smart Placement：run_worker_first + assets 模式下会导致 Worker 远离静态资源 CDN
+	/**
+	 * Bindings
+	 *
+	 * 绑定允许 Worker 与 Cloudflare 平台的其他资源交互，包括：
+	 * - KV 数据库: 键值存储
+	 * - R2 对象存储: 文件存储
+	 * - D1 数据库: SQL 数据库
+	 * - Durable Objects: 有状态对象
+	 * - AI 推理: AI 模型调用
+	 * - Queue: 消息队列
+	 *
+	 * 文档: https://developers.cloudflare.com/workers/runtime-apis/bindings/
+	 *
+	 * KV 绑定示例（取消注释）:
+	 */
+	// "kv_namespaces": [
+	//   {
+	//     "binding": "MY_KV_NAMESPACE",
+	//     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+	//   }
+	// ]
+
+	/**
+	 * R2 绑定示例（取消注释）:
+	 */
+	// "r2_buckets": [
+	//   {
+	//     "binding": "MY_BUCKET",
+	//     "bucket_name": "my-bucket"
+	//   }
+	// ]
+
+	/**
+	 * Environment Variables（环境变量）
+	 * 
+	 * 用于存储非敏感配置信息
+	 * 注意: 不要在此处存储 API 密钥等敏感信息，请使用 secrets
+	 *
+	 * 文档: https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
+	 * 
+	 * 示例（取消注释）:
+	 */
+	// 静态资源：生成的平台配置随 worker 部署（workflow 把 output/*.yaml 复制到 assets/）
+	// run_worker_first: 所有请求先过 worker（加流量头），worker 再委托 ASSETS 返回文件
+	"assets": {
+		"directory": "./assets",
+		"binding": "ASSETS",
+		"run_worker_first": true,
+		"not_found_handling": "404-page"
+	},
+	// 订阅检查 UA 依次尝试列表（clash-verge 优先；数据在配置，代码不写死）
+	// 运行时参数也全部在此配置：缓存时长 / 超时 / 并发 / 更新间隔
+	"vars": {
+		"USER_AGENTS": "clash-verge/v2.0.0,mihomo/1.19.18,ClashforWindows/0.20.39",
+		"CONFIG_CACHE_TTL_S": "60",
+		"TRAFFIC_CACHE_TTL_S": "300",
+		"TRAFFIC_TIMEOUT_S": "10",
+		"TRAFFIC_CONCURRENCY": "5",
+		"PROFILE_UPDATE_INTERVAL_HOURS": "1",
+		"DEFAULT_PLATFORM": "linux",
+		"SUBSCRIPTION_SOURCES": ""
+	}
+	
+	/**
+	 * Secrets（密钥）
+	 * 
+	 * 用于存储敏感数据，如 API 密钥、密码等
+	 * Secrets 不能在配置文件中直接设置，必须通过 CLI 命令添加:
+	 * 
+	 * 添加 secret:
+	 *   wrangler secret put MY_SECRET_NAME
+	 * 
+	 * 列出所有 secrets:
+	 *   wrangler secret list
+	 * 
+	 * 删除 secret:
+	 *   wrangler secret delete MY_SECRET_NAME
+	 * 
+	 * 在代码中访问:
+	 *   env.MY_SECRET_NAME
+	 *
+	 * 文档: https://developers.cloudflare.com/workers/configuration/secrets/
+	 */
+	
+	/**
+	 * Static Assets（静态资源）
+	 * 
+	 * 将静态文件（HTML, CSS, JS, 图片等）与 Worker 一起部署
+	 * 文件会被上传到 Cloudflare CDN 并通过 Worker 提供服务
+	 * 
+	 * 文档: https://developers.cloudflare.com/workers/static-assets/binding/
+	 * 
+	 * 示例（取消注释）:
+	 */
+	// "assets": {
+	//   "directory": "./public/",
+	//   "binding": "ASSETS"
+	// }
+	
+	/**
+	 * Service Bindings（服务绑定）
+	 * 
+	 * 允许多个 Workers 之间相互通信
+	 * 用于微服务架构或将功能拆分到多个 Worker
+	 * 
+	 * 文档: https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
+	 * 
+	 * 示例（取消注释）:
+	 */
+	// "services": [
+	//   {
+	//     "binding": "MY_SERVICE",
+	//     "service": "my-service"
+	//   }
+	// ]
+	
+	/**
+	 * Cron Triggers（定时任务）
+	 * 
+	 * 按计划自动触发 Worker 执行
+	 * 使用标准的 cron 表达式语法
+	 * 
+	 * 文档: https://developers.cloudflare.com/workers/configuration/cron-triggers/
+	 * 
+	 * 示例（取消注释）:
+	 */
+	// "triggers": {
+	//   "crons": ["0 0 * * *"]  // 每天午夜执行
+	// }
+	
+	/**
+	 * Limits（资源限制）
+	 * 
+	 * 配置 Worker 的资源使用限制
+	 * 
+	 * 示例（取消注释）:
+	 */
+	// "limits": {
+	//   "cpu_ms": 50  // CPU 时间限制（毫秒）
+	// }
+}

@@ -1,0 +1,46 @@
+# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
+
+proxy-groups:
+  - name: "📞 [VOICE]Google语音服务"
+    type: fallback
+    interval: 5
+    proxies:
+      - __[VOICE][HI]高质量线路
+      - __[VOICE][STD]标准线路
+      - __[BACKUP][US]美国备用线路
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+
+  - name: __[VOICE][HI]高质量线路
+    type: url-test
+    filter: '(?i)(Google[ _-]*Voice|Google[ _-]*(语音|語音)|\bGV\b|GVoice|G[ _-]*Voice|G[ _-]*(语音|語音))'
+
+  - name: __[VOICE][STD]标准线路
+    type: url-test
+    filter: '(?i)((美国|美國|United[ _-]*States|UnitedStates|\bUS\b|\bUSA\b|America|🇺🇸|Los[ _-]*Angeles|San[ _-]*Jose|San[ _-]*Francisco|Seattle|New[ _-]*York|Chicago|Dallas|Washington|Virginia|Phoenix|Las[ _-]*Vegas).*(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)|(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP).*(美国|美國|United[ _-]*States|UnitedStates|\bUS\b|\bUSA\b|America|🇺🇸|Los[ _-]*Angeles|San[ _-]*Jose|San[ _-]*Francisco|Seattle|New[ _-]*York|Chicago|Dallas|Washington|Virginia|Phoenix|Las[ _-]*Vegas))'
+
+rule-providers:
+  googlevoice_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlevoice/googlevoice_domain.yaml
+    path: ./rules/googlevoice_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  googlevoice_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/googlevoice/googlevoice_classical_no_resolve.yaml
+    path: ./rules/googlevoice_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+rules:
+  - 'RULE-SET,googlevoice_domain,📞 [VOICE]Google语音服务'
+  - 'RULE-SET,googlevoice_classical,📞 [VOICE]Google语音服务'

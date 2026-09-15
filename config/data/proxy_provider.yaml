@@ -1,0 +1,16 @@
+proxy-providers:
+  liangxinyun:
+    type: http
+    url: https://liangxin.xyz/api/v1/liangxin?OwO=0ca9f9afc98d30d224baf305dab5aa46
+    path: ./proxies/liangxinyun.yaml
+    header:
+      User-Agent:
+        - "clash-verge/v2.0.0"
+    override:
+      additional-suffix: ' | liangxinyun'
+  riolu:
+    type: http
+    url: https://subscription.riolu.link/RioLU/system/api/v1/client/subscribe?token=fe007ee75543c8512b15a615f2756fc8
+    path: ./proxies/riolu.yaml
+    override:
+      additional-suffix: ' | riolu'

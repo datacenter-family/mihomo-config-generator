@@ -1,0 +1,46 @@
+# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
+
+proxy-groups:
+  - name: "🧅 [TOR]Tor服务"
+    type: fallback
+    interval: 5
+    proxies:
+      - __[TOR][HI]高质量线路
+      - __[TOR][STD]标准线路
+      - __[BACKUP][GLOBAL]全局备用线路
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+
+  - name: __[TOR][HI]高质量线路
+    type: url-test
+    filter: '(?i)(香港|Hong[ _-]*Kong|\bHK\b|HKG|台湾|台灣|Taiwan|\bTW\b|TWN|新加坡|Singapore|\bSG\b|SGP)'
+
+  - name: __[TOR][STD]标准线路
+    type: url-test
+    filter: '(?i)(日本|Japan|\bJP\b|JPN|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America)'
+
+rule-providers:
+  tor_domain:
+    type: http
+    behavior: domain
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tor/tor_domain.yaml
+    path: ./rules/tor_domain.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+  tor_classical:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/bamzest/proxyrules/rules/rules/clash/tor/tor_classical_no_resolve.yaml
+    path: ./rules/tor_classical.yaml
+    interval: 86400
+    proxy: GLOBAL
+    size-limit: 0
+    format: yaml
+
+rules:
+  - 'RULE-SET,tor_domain,🧅 [TOR]Tor服务'
+  - 'RULE-SET,tor_classical,🧅 [TOR]Tor服务'
