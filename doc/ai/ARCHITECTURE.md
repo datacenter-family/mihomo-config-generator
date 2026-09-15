@@ -34,7 +34,7 @@ output/                     <platform>.yaml + traffic.json（不提交）
 
 1. **代码与数据分离**：代码只做「加载数据 → 平台覆盖 → 渲染模板」；数据位置由 settings.data 声明、合并语义由 settings.data_merge 声明、字段默认值在模板内 `| default(...)`、运行时参数在 wrangler vars。代码零硬编码。
 2. **唯一模板**：clash_config.yaml.j2 是唯一 Jinja2 模板；数据文件是纯 YAML。五个循环：proxy-providers / proxy-groups / rule-providers / sub-rules / rules。
-3. **优先级链：平台 > group = provider > 模板**。平台覆盖 = platform.yaml 平台段深合并进 clash-config（列表形式逐项合并）；组类型等动态段通过 `group_overrides` 钩子同样支持平台覆盖（android/ios 全组 select）。
+3. **优先级链：平台 > group = provider > 模板**。平台覆盖 = platform.yaml 平台段深合并进 clash-config（列表形式逐项合并）；组字段经模板 `group_overrides` 钩子支持两种平台覆盖：静态值（`type: select` 全组生效）与条件开关（`auto-select: true`：url-test 且非 hidden 的组 → select，android/ios 在用，DNS_PROXY_GROUP 保持 url-test）。
 4. **键名即段名**：数据顶层键 `proxy-groups`/`rule-providers`/`proxy-providers`/`rules` 与 mihomo 输出段名完全一致（复数），无翻译层。
 5. **业务即文件**：`config/data/proxy_group/<NN>-<id>.yaml`——NN 决定规则优先级与组顺序；改名离开 `*.yaml`（如 `.yaml.disabled`）即停用。主组排第一、叶组 `__` 前缀、规则逗号字符串组名内联。
 6. **provider 可用性检查**：生成时并发探测（三种订阅格式 + UA 依次回退，clash-verge 优先）；确认不可用（非 2xx/过期/空/无节点）排除，网络异常保守保留。`--skip-provider-check` 离线生成。
@@ -51,6 +51,7 @@ output/                     <platform>.yaml + traffic.json（不提交）
 | 同键多文件合并 | settings.data + data_merge（list 拼接/map 合并/其余覆盖） | 11 个业务文件各有 proxy-groups 段，靠声明语义合体 |
 | 平台覆盖 | platform.yaml 段深合并进 clash-config；组字段经 group_overrides | 平台 > 数据 > 模板默认，兄弟键保留 |
 | 规则引组名 | 逗号字符串第三条直接写组名（内联） | `${}` 替换机制退役，数据文件自包含 |
+| provider 无 proxy-name 数据 | 模板 `{% if %}/{% else %}` 输出默认三条空白清理正则 | 数据缺失自动补默认；整块默认（带注释）用 if/else，单值默认用 `\| default` |
 | provider 分发 | 全静态（assets 随部署） | 无第三方依赖；gist/KV 方案评估后放弃 |
 | worker 语言 | Python（入口类风格） | 与 generator 共享 core；`workers` SDK 避 FFI 坑 |
 | 流量兜底 | traffic.json 快照 | 面板封 CF IP 时保持流量数据可用 |

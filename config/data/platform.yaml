@@ -5,5 +5,9 @@ linux:
 macos:
 
 android:
+  proxy-groups:
+    auto-select: true    # url-test 组 → select（手动选择节点）
 
 ios:
+  proxy-groups:
+    auto-select: true    # url-test 组 → select（手动选择节点）

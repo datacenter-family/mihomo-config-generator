@@ -53,7 +53,7 @@ scripts/mihomo-gen generate --skip-provider-check   # 离线生成（跳过订�
 
 ## 设计原则
 
-- **一个模板 + 纯数据渲染**：`config/template/clash_config.yaml.j2` 是唯一模板，五个循环渲染数据（proxy-providers / proxy-groups / rule-providers / sub-rules / rules）；数据文件是纯 YAML。锚点、`${}` 替换、sections 预渲染全部退役。
+- **一个模板 + 纯数据渲染**：`config/template/clash_config.yaml.j2` 是唯一模板，五个循环渲染数据（proxy-providers / proxy-groups / rule-providers / sub-rules / rules）；数据文件是纯 YAML。锚点、`${}` 替换、sections 预渲染全部退役。数据缺失时模板兜底：单值默认用 `| default(...)`，带注释的整块默认用 `{% if %}/{% else %}`（如 provider 未写 proxy-name 时输出默认三条空白清理正则）。
 - **代码与数据分离**：代码只做「加载数据 → 平台覆盖 → 渲染模板」。数据位置由 `settings.data` 声明、同键合并语义由 `settings.data_merge` 声明（list 拼接 / map 合并 / 其余覆盖）、字段默认值在模板 `| default(...)`、worker 运行时参数在 wrangler vars。代码零硬编码。
 - **优先级链：平台 > group = provider > 模板**。平台覆盖 = platform.yaml 平台段深合并进 clash-config；组字段经模板 `group_overrides` 钩子同样支持平台覆盖。
 - **键名即段名**：数据顶层键与 mihomo 输出段名一致（`proxy-groups` / `rule-providers` / `proxy-providers` / `rules`）。

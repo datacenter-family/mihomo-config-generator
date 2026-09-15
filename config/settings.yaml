@@ -1,23 +1,38 @@
-# Generator 默认配置文件（CLI 可用 --config 指定其他入口文件）
-# settings 只声明根目录；各组件内部结构是代码约定（根目录定位后不再需要子目录配置）。
+# ============================================
+# mihomo-gen 唯一配置入口（CLI 可用 --config 指定其他入口文件）
+#
+# 代码只读这里声明的键，不写死任何路径 / 字段 / 默认值：
+#   - 数据位置在 data: 声明，合并语义在 data_merge: 声明
+#   - 所有输出字段的默认值都写在唯一模板内 `| default(...)`，这里不重复
+#   - 平台差异写在 config/data/platform.yaml 的平台段（优先级：平台 > 数据 > 模板默认）
+# ============================================
 
-# 输出模板：Jinja2 在该模板上输出最终结果（模板本体就是它，改动自动生效；
-# 基础参数默认值在模板内用 | default(...) 声明）
+# 唯一 Jinja2 模板：最终输出由它渲染（静态骨架 + 循环渲染数据段）。
+# 改模板即改输出，改动自动生效；模板里 `{{ x | default(默认值) }}` 是全部默认值的家。
 template: config/template/clash_config.yaml.j2
 
+# 数据位置列表：文件或目录（目录按文件名排序加载其中的 *.yaml）。
+# 新增业务 = 往 proxy_group/ 目录加一个 <NN>-<id>.yaml；新增数据文件 = 在此加一行。
+# 数据文件是纯 YAML（没有 Jinja2 语法），只有模板会被渲染。
 data:
-  - config/data/platform.yaml
-  - config/data/proxy_provider.yaml
-  - config/data/proxy_group/
+  - config/data/platform.yaml        # 平台列表 + 各平台覆盖段
+  - config/data/proxy_provider.yaml  # 全部机场（proxy-providers 段）
+  - config/data/proxy_group/         # 业务数据目录（00-base 基础组 + 各业务文件）
 
-# data 列表的合并语义（同键多文件时）：list = 拼接；map = 合并；其余键 = 覆盖
+# 同名键出现在多个数据文件时的合并语义：
+#   list = 全部文件的值按加载顺序拼接成一个列表（11 个业务文件的组/规则合体靠它）
+#   map  = 全部文件的 dict 合并成一个（同名键后者覆盖前者）
+#   其余顶层键（如 platform.yaml 的平台段）= 后文件覆盖前文件
+# 键名与最终 YAML 段名一致（proxy-groups 是复数，勿改单数）。
 data_merge:
   list: [proxy-groups, rules]
   map: [rule-providers, proxy-providers]
 
-output: output                   # 生成产物目录
+# 生成产物目录：output/<平台名>.yaml + traffic.json（已 gitignore，不提交）
+output: output
 
-# 订阅检查的 UA 依次尝试列表（部分面板只对认识的客户端 UA 返回流量头；clash-verge 优先）
+# 订阅检查的 UA 依次尝试列表（部分面板只对认识的客户端 UA 返回流量头，拿不到就不报流量）。
+# clash-verge 排第一（liangxinyun 等面板只认它）；代码拿到流量头即停，不再尝试后面的 UA。
 user_agents:
   - clash-verge/v2.0.0
   - mihomo/1.19.18

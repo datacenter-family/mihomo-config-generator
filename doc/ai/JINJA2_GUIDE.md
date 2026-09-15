@@ -30,12 +30,16 @@
      proxy-groups:
        type: select        # ① 平台覆盖段
    ```
-2. **模板写表达式（必带 default）**——clash_config.yaml.j2：
+2. **模板写表达式（必带 default）**——clash_config.yaml.j2（以 android 的 auto-select 为例）：
    ```jinja
    {% set group_overrides = clash_config['proxy-groups'] | default({}) %}   {# 先收进变量再取子键 #}
-   type: {{ group_overrides.type | default(group.type) | default('select') }}
+   {% set gtype = group_overrides.type | default(group.type) | default('select') %}
+   {% if group_overrides['auto-select'] is defined and group_overrides['auto-select'] and (group.type | default('')) == 'url-test' %}
+   {% set gtype = 'select' %}
+   {% endif %}
+       type: {{ gtype | yaml_inline }}
    ```
-   读法：平台覆盖 → 数据值 → 模板默认，层层回退。
+   读法：平台覆盖 → 数据值 → 模板默认，层层回退；平台文件只写开关 `proxy-groups: {auto-select: true}`。
 3. **生成验证**——`scripts/mihomo-gen generate`，完事。
 
 骨架段（port/dns/tun…）同理：模板直接写 `{{ clash_config.dns.enable | default(true) }}`，平台段写 `dns: {enable: false}` 就覆盖。
@@ -65,7 +69,9 @@
 
 环境开了 `StrictUndefined`：**变量不存在直接报错**（好事，拼错键名立刻暴露），所以可选参数一律带 `| default(...)`。
 
-但**嵌套取键一层都不能缺**：`clash_config['proxy-groups']['type']` 在 `proxy-groups` 键不存在时会直接抛 UndefinedError——第一层 getitem 变成 Undefined 后，第二层取键就炸。正确做法是像上面第 2 节那样先 `{% set group_overrides = clash_config['proxy-groups'] | default({}) %}`，再取 `group_overrides.type`。
+**条件判断里的缺键必须用 `is defined` 守卫**：`{% if d['x'] and ... %}` 在 StrictUndefined 下**裸真值判断也会抛错**（实测）——写成 `{% if d['x'] is defined and d['x'] %}...`，`is defined` 为假时短路，安全。模板里所有可选字段都是这个写法。
+
+**嵌套取键一层都不能缺**：`clash_config['proxy-groups']['type']` 在 `proxy-groups` 键不存在时会直接抛 UndefinedError——第一层 getitem 变成 Undefined 后，第二层取键就炸。正确做法是像上面第 2 节那样先 `{% set group_overrides = clash_config['proxy-groups'] | default({}) %}`，再取 `group_overrides.type`。
 
 ## 5. 数据文件 ≠ 模板
 

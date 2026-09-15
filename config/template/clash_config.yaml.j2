@@ -1342,7 +1342,11 @@ proxy-groups:
     sample-rate: {{ group['sample-rate'] | default(1) | yaml_inline }}
     prefer-asn: {{ group['prefer-asn'] | default(true) | yaml_inline }}
     name: {{ group.name | default('') | yaml_inline }}
-    type: {{ group_overrides.type | default(group.type) | default('select') | yaml_inline }}
+{% set gtype = group_overrides.type | default(group.type) | default('select') %}
+{% if group_overrides['auto-select'] is defined and group_overrides['auto-select'] and (group.type | default('')) == 'url-test' and (group.hidden | default(false)) == false %}
+{% set gtype = 'select' %}
+{% endif %}
+    type: {{ gtype | yaml_inline }}
 {% endfor %}
 # 规则配置
 rule-providers:

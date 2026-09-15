@@ -63,5 +63,5 @@ rules:
 ## 字段默认值在哪
 
 - 组字段默认值：模板 proxy-groups 循环里的 `| default(...)`（url: gstatic、interval: 60、strategy: sticky-sessions、lazy: false……）。
-- provider 字段默认值：模板 proxy-providers 循环里的 `| default(...)`。
-- 平台覆盖组字段：platform.yaml 平台段写 `proxy-groups: {字段: 值}`（模板读 `group_overrides`），优先级：平台 > 数据 > 模板默认。当前 android/ios 用 `type: select` 把全组改手动选择。
+- provider 字段默认值：模板 proxy-providers 循环里的 `| default(...)`；**proxy-name 没写（或空列表）→ 模板 if/else 输出默认三条**（空白统一 / 去开头空格 / 去结尾空格），写了列表 → 用数据。
+- 平台覆盖组字段：platform.yaml 平台段写 `proxy-groups: {字段: 值}`（模板读 `group_overrides`），优先级：平台 > 数据 > 模板默认。两种写法：静态值 `type: select`（全组生效）；条件开关 `auto-select: true`（url-test 且非 hidden 的组 → select，DNS_PROXY_GROUP 保留；android/ios 在用）。

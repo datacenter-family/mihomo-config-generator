@@ -22,12 +22,13 @@
 | 09-15 | provider 可用性检查（三种订阅格式、UA 回退）；流量注释头 + traffic.json 快照 |
 | 09-15 | Cloudflare 全静态部署定稿（gist 彻底移除）；Python Worker 七坑排完；线上可用 |
 | 09-16 | **单模板重构实施完毕**：一个模板 + 纯数据渲染；锚点/sections/`${}` 全部退役 |
+| 09-16 | 收尾：master 全部历史压成单提交；provider proxy-name 模板默认三条；settings 注释重写 |
 
 ## 当前状态快照
 
 - **生成**：`scripts/mihomo-gen generate`（默认全平台，`-p` 指定集合，`--skip-provider-check` 离线）→ `output/<platform>.yaml` + `traffic.json`；`validate` / `list` 子命令。
 - **配置体系**：settings.yaml 五键——template（唯一模板）+ data（数据位置列表）+ data_merge（同键合并语义：list 拼接/map 合并/其余覆盖）+ output + user_agents。数据文件全部纯 YAML（不渲染）。
-- **优先级链**：平台 > group = provider > 模板。平台覆盖写 platform.yaml 平台段（深合并进 clash-config）；组字段经模板 `group_overrides` 钩子（当前 android/ios 全组 select）。
+- **优先级链**：平台 > group = provider > 模板。平台覆盖写 platform.yaml 平台段（深合并进 clash-config）；组字段经模板 `group_overrides` 钩子——静态值 `type: select` 或条件开关 `auto-select: true`（android 在用：url-test 组 → select，其余不动）。
 - **数据键名**：`proxy-groups`/`rule-providers`/`proxy-providers`/`rules` 复数，与 mihomo 输出段名一致（proxy-groups 为正确键名，勿改单数）。
 - **业务**：`config/data/proxy_group/<NN>-<id>.yaml` 一个业务一个文件（00-base 基础组 + 11 业务）；停用 = 改名离开 `*.yaml`（如 `.yaml.disabled`）；porn 已并入 20-drive。
 - **组格式**：主组排第一 fallback + include-all 三 false；叶组 url-test + `__` 前缀；规则逗号字符串第三条直接写组名。
@@ -41,7 +42,8 @@
 
 - 业务数据文件三段：`proxy-groups`（主组第一）+ `rule-providers`（与输出段同名键）+ `rules`（逗号字符串、组名内联）。
 - 新平台差异三步走：platform.yaml 平台段加键 → 模板写表达式（带 default）→ 代码不动。
-- StrictUndefined：模板变量不存在即报错；嵌套取键先 `{% set x = clash_config['某键'] | default({}) %}` 再取子键。
+- 整块默认内容（带注释）用 `{% if %}…{% else %}…{% endif %}`；**else 绑定最近的未闭合块**——两层 if 想 else 属外层，先关内层或合并成 `{% if a is defined and a %}` 单层。
+- StrictUndefined：模板变量不存在即报错；**条件里的缺键必须 `is defined` 守卫**（裸真值判断 `{% if d['x'] %}` 也抛错）；嵌套取键先 `{% set x = clash_config['某键'] | default({}) %}` 再取子键。
 - Jinja2 过滤器：`yaml_inline`（单行标量，字符串自动单引号）、`yaml_block`（多行段）、`tojson`。
 - core 共享 API：subscription.py（纯函数）+ traffic.py（探测聚合）；worker 经 sync_worker.sh 复制 core 到 src/core。
 
