@@ -1,67 +1,167 @@
-# 业务数据文件规范（单模板架构）
+# 业务数据文件规范（动态 matcher 组树）
 
-> 以 ai 业务（config/data/proxy_group/01-ai.yaml）为基准；其余 10 个业务同构。
-> 一个业务 = 一个数据文件；数据文件是**纯 YAML**（不渲染，没有 Jinja2 语法），只有模板渲染。
+> 2026-09-16 更新。以 `config/data/proxy_group/01-ai.yaml` 为模板；业务数据是纯 YAML，生成器在模板渲染前展开动态代理组。
 
-## 目录结构
+## 目录与职责
 
+```text
+config/
+├── settings.yaml
+├── matcher/
+│   ├── qualities.yaml       # high / standard / low，允许多重命中
+│   └── regions.yaml         # 地区 regexp，按 order 排序
+└── data/
+    ├── platform.yaml
+    ├── proxy_provider.yaml
+    └── proxy_group/
+        ├── 00-base.yaml     # 基础设施组，不使用业务模板
+        ├── 01-ai.yaml       # 业务模板
+        ├── 10-stream.yaml
+        └── ...
 ```
-config/data/
-├── platform.yaml            平台列表 + 各平台覆盖段（android/ios 的 proxy-groups.type: select）
-├── proxy_provider.yaml      全部机场（proxy-providers 段）
-└── proxy_group/             业务数据（文件名 NN-<id>.yaml，NN = 规则优先级，文件名排序）
-    ├── 00-base.yaml         基础组（订阅信息 / DNS_PROXY_GROUP / BACKUP 备用组），无规则
-    ├── 01-ai.yaml           业务示例
-    ├── 10-stream.yaml
-    └── ...
+
+`settings.yaml` 注册 matcher 文件：
+
+```yaml
+matchers:
+  qualities: config/matcher/qualities.yaml
+  regions: config/matcher/regions.yaml
 ```
 
-- 加载合并：settings.data 声明目录 → loader 按文件名排序读入 → data_merge 语义合并（proxy-groups/rules 拼接、rule-providers/proxy-providers 合并）。
-- **停用业务**：改后缀离开 `*.yaml` 匹配即可（如 `30-dev.yaml.disabled`），或移出目录。
-- 删业务 = 删文件。规则并给别的业务 = 挪到那个文件里。
+matcher 文件的根键必须与 settings 中的名称一致。业务文件只引用 matcher 名称，不复制全局正则。
 
-## 数据文件三段落（以 01-ai.yaml 为例）
+## 标准业务组结构
 
 ```yaml
 proxy-groups:
-  - name: "🤖 [AI]人工智能服务"        # ★ 主组排第一，rules 默认目标就是它
-    type: fallback
-    interval: 5                        # 可选：业务级微调（不写则用模板默认 60）
+  - name: "🤖 AI · 人工智能"
+    type: select
     proxies:
-      - __[AI][HI]高质量线路           # 叶组引用（__ 前缀约定）
-      - __[AI][STD]标准线路
-      - __[BACKUP][AI]AI备用线路       # 跨业务引用 00-base 的备用组
-    include-all: false                 # 主组三 false：只引用叶组，不自动拉节点
+      - "· AI · AUTO · 自动"
+      - "· AI · MANUAL · 手动"
+    include-all: false
     include-all-providers: false
     include-all-proxies: false
 
-  - name: __[AI][HI]高质量线路         # 叶组：url-test + filter，自动拉全部 provider
-    type: url-test
-    filter: '(?i)(AI专用|ChatGPT|OpenAI|Claude|...)'
+  - name: "· AI · AUTO · 自动"
+    type: fallback
+    hidden: true
+    interval: 5
+    proxies: []
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+    x-dynamic-proxies:
+      flatten: true  # 显式开启；默认开启。设为 false 保留质量 fallback 中间层
+      dimensions:
+        - matcher: qualities
+          as: quality
+          include: [high, standard, low]
+          name-template: "· AI · {quality_abbr} · {quality_name}线路"
+          generated-group:
+            type: fallback
+            hidden: true
+            include-all: false
+            include-all-providers: false
+            include-all-proxies: false
 
+        - matcher: regions
+          as: region
+          name-template: "· AI · {quality_abbr} · {region_abbr} · {region_name}"
+          generated-group:
+            type: url-test
+            hidden: true
+
+  - name: "· AI · MANUAL · 手动"
+    type: select
+```
+
+默认编译后层级：
+
+```text
+业务主组 select
+├── AUTO fallback
+│   ├── HI · 地区 url-test
+│   ├── STD · 地区 url-test
+│   └── LOW · 地区 url-test
+└── MANUAL select（模板默认包含全部节点）
+```
+
+设置 `flatten: false` 时，AUTO 引用 HI/STD/LOW fallback，各质量组再引用对应地区 url-test。默认扁平模式只输出叶组，质量维度的 `generated-group` 不参与最终配置。
+
+固定行为：
+
+- 质量先于地区分类；同一节点可命中多个质量桶，`order` 决定组输出顺序。
+- 同一节点也可命中多个地区；无法识别地区时不进入 AUTO 地区组，仍可在 MANUAL 中选择。
+- LOW 是质量兜底桶，只接收未命中其他质量分类的节点；默认桶上的 `regexp` 不参与分类。
+- 地区 matcher 无需默认桶；业务可用 `include` 限制 AUTO 允许的分类，例如 VOICE 仅选 US/CA。
+- 只生成实际存在节点的质量和地区组合，空组合不输出。
+- `generated-group` 只写需要覆盖的字段，其余字段由唯一 Jinja2 模板提供默认值。
+- `x-dynamic-proxies` 和内部辅助字段只在生成期使用，不进入最终 Mihomo 配置。
+- 最终叶组使用 matcher 编译出的 `filter` / `exclude-filter`，并保留 Mihomo/RE2 兼容性。
+- 非默认叶组不排除同维度的其他命中；默认叶组排除全部非默认分类，保持兜底语义。
+
+## 业务级 filter-append
+
+STREAM 和 TIKTOK 可以把业务标签追加到某个质量桶：
+
+```yaml
+- matcher: qualities
+  as: quality
+  include: [high, standard, low]
+  overrides:
+    high:
+      filter-append: '(?i)(Netflix|Disney|YouTube|解锁)'
+```
+
+`filter-append` 与目标分类原有 `regexp` 使用 **OR** 合并：
+
+```text
+有效 HI = qualities.high.regexp OR filter-append
+```
+
+因此：
+
+| 业务标签 | 全局高质量标签 | 分类 |
+|---|---|---|
+| 命中 | 命中 | HI |
+| 命中 | 未命中 | HI |
+| 未命中 | 命中 | HI |
+| 未命中 | 未命中 | 继续匹配 STD，最终可能进入 LOW |
+
+有效 HI 同时用于生成期分类、HI 叶组的 `filter`，以及默认 LOW 桶的排除条件。STD 是非默认桶，与 HI 可以重叠。`filter-append` 只影响当前业务的临时 matcher 副本，不修改全局 `qualities.yaml`，也不影响其他业务。
+
+## rule-provider 与 rules
+
+动态代理组只改变 `proxy-groups` 的生成方式。每个业务仍在同一文件内维护 `rule-providers` 和 `rules`：
+
+```yaml
 rule-providers:
-  ai_domain:                           # 与最终 YAML 的 rule-providers 段同名键
+  ai_domain:
     type: http
     behavior: domain
-    url: https://...
+    url: https://example/rules/ai_domain.yaml
     path: ./rules/ai_domain.yaml
     interval: 86400
     proxy: GLOBAL
 
 rules:
-  - 'RULE-SET,ai_domain,🤖 [AI]人工智能服务'    # 逗号字符串，组名直接内联（主组名）
-  - 'RULE-SET,ai_classical,🤖 [AI]人工智能服务'
-  - 'DOMAIN-SUFFIX,anthropic.com,🤖 [AI]人工智能服务'
+  - 'RULE-SET,ai_domain,🤖 AI · 人工智能'
 ```
 
-## 三条硬规则
+规则目标直接写业务主组名称。修改主组名称时必须同步修改该业务的规则目标。
 
-1. **组名内联**：规则第三条（POLICY）写死组名，不再有 `${proxy_group_name}` 占位符——改组名时全局替换（文件名 + 规则行）。
-2. **主组第一**：proxy-groups 列表第一项 = 业务主组，业务规则默认指向它。叶组用 `__` 前缀（隐藏+排序到末尾）。
-3. **键名就是最终段名**：`proxy-groups` / `rule-providers` / `rules` 与 mihomo 输出段名一致（复数），模板直接循环，无翻译层。
+## 当前业务范围
 
-## 字段默认值在哪
+AI、STREAM、DRIVE、DEV、SEARCH、VOICE、FINANCE、TIKTOK、TOR、GENERAL 已统一使用动态模板。`00-base.yaml` 是基础设施组，不参与动态业务组展开。STREAM 与 TIKTOK 在 HI 桶配置了各自的 `filter-append`。
 
-- 组字段默认值：模板 proxy-groups 循环里的 `| default(...)`（url: gstatic、interval: 60、strategy: sticky-sessions、lazy: false……）。
-- provider 字段默认值：模板 proxy-providers 循环里的 `| default(...)`；**proxy-name 没写（或空列表）→ 模板 if/else 输出默认三条**（空白统一 / 去开头空格 / 去结尾空格），写了列表 → 用数据。
-- 平台覆盖组字段：platform.yaml 平台段写 `proxy-groups: {字段: 值}`（模板读 `group_overrides`），优先级：平台 > 数据 > 模板默认。两种写法：静态值 `type: select`（全组生效）；条件开关 `auto-select: true`（url-test 且非 hidden 的组 → select，DNS_PROXY_GROUP 保留；android/ios 在用）。
+## 验证要求
+
+修改 matcher、动态编译器或业务组后至少执行：
+
+```bash
+.venv/bin/python main.py generate --skip-provider-check -o /tmp/mihomo-check
+git diff --check
+```
+
+还应使用合成节点检查 OR 真值表：仅业务标签、仅高质量标签、两者都有均进入 HI；BGP 等标准标签进入 STD；均未命中进入 LOW。需要验证实际地区发现时，再运行真实 provider 检查生成。

@@ -11,14 +11,23 @@ from pathlib import Path
 import yaml
 
 from aggregator import validate_output
-from context import build_context
+from context import build_context, prepare_runtime, probe_provider_results
 from loader import LoadError, load_data, load_settings, project_root, set_settings_path, template_env
 
 __version__ = "0.2.0"
 
 
-def _generate_one(output_dir: Path, platform: str, settings: dict, check_provider_urls: bool = True) -> Path:
-    context = build_context(platform, check_provider_urls)
+def _generate_one(
+    output_dir: Path,
+    platform: str,
+    settings: dict,
+    check_provider_urls: bool = True,
+    provider_results: dict | None = None,
+    prepared_runtime: dict | None = None,
+) -> Path:
+    context = build_context(
+        platform, check_provider_urls, provider_results, prepared_runtime
+    )
     env = template_env()
     template = env.get_template(settings["template"])
     rendered = template.render(settings=context["settings"])
@@ -53,7 +62,7 @@ def _validate_file(path: Path) -> list[str]:
 
 def cmd_generate(args) -> int:
     settings = load_settings()
-    platforms, _ = load_data(settings)
+    platforms, dynamic = load_data(settings)
     output_dir = Path(args.output) if args.output else project_root() / settings.get("output", "output")
     print(f"生成 -> {output_dir}/")
 
@@ -66,8 +75,25 @@ def cmd_generate(args) -> int:
     else:
         names = list(platforms.keys())
 
+    check_provider_urls = not args.skip_provider_check
+    provider_results = None
+    if check_provider_urls:
+        provider_results = probe_provider_results(
+            settings, dynamic.get("proxy-providers", {})
+        )
+    runtime = prepare_runtime(
+        settings, dynamic, check_provider_urls, provider_results
+    )
+
     for p in names:
-        _generate_one(output_dir, p, settings, check_provider_urls=not args.skip_provider_check)
+        _generate_one(
+            output_dir,
+            p,
+            settings,
+            check_provider_urls=check_provider_urls,
+            provider_results=provider_results,
+            prepared_runtime=runtime,
+        )
     return 0
 
 

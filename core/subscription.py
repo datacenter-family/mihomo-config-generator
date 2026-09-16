@@ -8,7 +8,9 @@
 """
 
 import base64
+import json
 import re
+from urllib.parse import unquote
 
 # 常见代理协议前缀（识别 URI 列表格式的订阅）
 PROXY_PROTOCOLS = (
@@ -111,3 +113,49 @@ def count_nodes(body: str) -> tuple[int, str]:
         return len(uris), "text"
 
     return 0, "unknown"
+
+
+def extract_node_names(body: str) -> list[str]:
+    """从 Clash YAML 或 URI 订阅中提取节点名称，供动态分组发现使用。"""
+    import yaml
+
+    try:
+        doc = yaml.safe_load(body)
+        if isinstance(doc, dict) and isinstance(doc.get("proxies"), list):
+            return [
+                str(node["name"])
+                for node in doc["proxies"]
+                if isinstance(node, dict) and node.get("name")
+            ]
+    except yaml.YAMLError:
+        pass
+
+    text = body
+    stripped = "".join(body.split())
+    if stripped and re.fullmatch(r"[A-Za-z0-9+/=]+", stripped):
+        try:
+            text = base64.b64decode(stripped + "=" * (-len(stripped) % 4)).decode(
+                "utf-8", errors="replace"
+            )
+        except Exception:
+            text = body
+
+    names: list[str] = []
+    for uri in (line.strip() for line in text.splitlines()):
+        if not uri.startswith(PROXY_PROTOCOLS):
+            continue
+        if uri.startswith("vmess://"):
+            try:
+                encoded = uri.removeprefix("vmess://").split("#", 1)[0]
+                raw = base64.b64decode(encoded + "=" * (-len(encoded) % 4))
+                vmess = json.loads(raw.decode("utf-8", errors="replace"))
+                if vmess.get("ps"):
+                    names.append(str(vmess["ps"]))
+                    continue
+            except Exception:
+                pass
+        if "#" in uri:
+            name = unquote(uri.rsplit("#", 1)[1]).strip()
+            if name:
+                names.append(name)
+    return names

@@ -12,9 +12,9 @@
 
 import concurrent.futures
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from core.subscription import aggregate_traffic, count_nodes, format_bytes
+from core.subscription import aggregate_traffic, count_nodes, extract_node_names, format_bytes
 from core.traffic import build_traffic_snapshot, probe_sync
 
 CHECK_TIMEOUT_S = 10
@@ -33,6 +33,7 @@ class ProviderCheckResult:
     upload: int | None = None
     download: int | None = None
     total: int | None = None
+    node_names: list[str] = field(default_factory=list)
 
 
 def check_provider(name: str, url: str, user_agents: list[str]) -> ProviderCheckResult:
@@ -63,6 +64,7 @@ def check_provider(name: str, url: str, user_agents: list[str]) -> ProviderCheck
         return ProviderCheckResult(name=name, url=url, ok=False, reason="订阅响应为空", status=status)
 
     node_count, fmt = count_nodes(probe.body)
+    node_names = extract_node_names(probe.body)
     if node_count == 0:
         return ProviderCheckResult(
             name=name, url=url, ok=False, reason="订阅无节点（无法识别的格式）", status=status, node_count=0
@@ -71,6 +73,7 @@ def check_provider(name: str, url: str, user_agents: list[str]) -> ProviderCheck
     return ProviderCheckResult(
         name=name, url=url, ok=True, status=status, expire=expire, node_count=node_count,
         upload=info.get("upload"), download=info.get("download"), total=info.get("total"),
+        node_names=node_names,
     )
 
 

@@ -1,0 +1,50 @@
+# 节点质量分类匹配规则集
+# 版本: v1.0
+# 更新日期: 2026-09-16
+#
+# 分类:
+# - HI:  高质量
+# - STD: 一般质量
+# - LOW: 低质量 / 默认兜底
+#
+# 匹配规则:
+# 1. HI、STD 可同时命中，同一节点可进入多个质量组
+# 2. order 只决定生成组的排序：HI -> STD -> LOW
+# 3. 若 HI、STD 都未命中，则归入 default: true 的 LOW
+#
+# 为什么 LOW 需要 default:
+# - regexp 兼容 Mihomo(Go/RE2) 与 Surge 公共语法，不使用负向 lookahead
+# - 因此“不属于 HI 且不属于 STD”应由生成器的默认分支表达
+#
+# 最终叶组过滤器由 dynamic_groups.py 编译；非默认质量组不互相排除。
+# LOW 的 exclude-filter 排除 HI 和 STD，保证默认兜底语义。
+#
+# 注意:
+# - 质量是节点名称标签的启发式分类，不代表实测延迟、丢包或带宽
+# - 实际选择仍应由 url-test / health-check / fallback 完成
+
+'qualities':
+  'high':
+    'name': '高质量'
+    'abbr': 'HI'
+    'regexp': '(?i)(((^|[^A-Za-z0-9])IEPL($|[^A-Za-z0-9])|International[ _-]*Ethernet[ _-]*Private[ _-]*(Line|Leased[ _-]*Line|Lease[ _-]*Line)|国际以太网专线|國際乙太網專線|以太网专线|乙太網專線)|((^|[^A-Za-z0-9])IPLC($|[^A-Za-z0-9])|International[ _-]*Private[ _-]*Leased[ _-]*Circuit|International[ _-]*Private[ _-]*Lease[ _-]*Circuit|国际私有租用电路|國際私有租用電路|国际专线|國際專線)|(CN2[ _-]*GIA|CN2GIA|(^|[^A-Za-z0-9])GIA($|[^A-Za-z0-9])|电信[ _-]*GIA|電信[ _-]*GIA)|((^|[^A-Za-z0-9])(9929|AS9929|CU[ _-]*9929|CU9929|CUII|CUVIP)($|[^A-Za-z0-9])|联通[ _-]*9929|聯通[ _-]*9929|联通[ _-]*A网|聯通[ _-]*A網)|((^|[^A-Za-z0-9])CMIN2($|[^A-Za-z0-9])|CMI[ _-]*N2|China[ _-]*Mobile[ _-]*International[ _-]*N2|移动[ _-]*CMIN2|移動[ _-]*CMIN2)|(CMI[ _-]*Premium|Premium[ _-]*CMI|CMI[ _-]*精品|CMI[ _-]*优质|CMI[ _-]*優質)|(直连|直連|直出|Direct|Direct[ _-]*Connect|Direct[ _-]*Route|Direct[ _-]*Connection)|(纯净|純淨|纯净IP|純淨IP|Clean[ _-]*IP|CleanIP|High[ _-]*Reputation[ _-]*IP|高信誉IP|高信譽IP|优质IP|優質IP)|(原生|原生IP|Native|Native[ _-]*IP|NativeIP)|(家宽|家寬|家庭宽带|家庭寬頻|家庭宽频|家庭寬帶|住宅|住宅IP|住家|住家IP|Residential|Residential[ _-]*IP|ResidentialIP|Home[ _-]*Broadband|Home[ _-]*IP|HomeIP)|(双ISP|雙ISP|Dual[ _-]*ISP)|(专线|專線|专用|專用|Dedicated)|(高速|High[ _-]*Speed|高速率)|(精品|Premium|Elite|(^|[^A-Za-z])VIP($|[^A-Za-z]))|(优化|優化|Optimized))'
+    'icon': 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Available.png'
+    'emoji': '🚀'
+    'order': 1
+    'default': false
+  'standard':
+    'name': '一般质量'
+    'abbr': 'STD'
+    'regexp': '(?i)((CN2[ _-]*GT|CN2GT|(^|[^A-Za-z0-9])GT($|[^A-Za-z0-9]))|((^|[^A-Za-z0-9])CN2($|[^A-Za-z0-9])|China[ _-]*Telecom[ _-]*Next[ _-]*Generation[ _-]*Carrier[ _-]*Network)|((^|[^A-Za-z0-9])CMI($|[^A-Za-z0-9])|China[ _-]*Mobile[ _-]*International|中国移动国际|中國移動國際|移动国际|移動國際)|((^|[^A-Za-z0-9])(4837|AS4837|CU[ _-]*4837|CU4837|CU169)($|[^A-Za-z0-9])|联通[ _-]*4837|聯通[ _-]*4837|联通[ _-]*169|聯通[ _-]*169)|((^|[^A-Za-z0-9])(163|AS4134|CT[ _-]*163)($|[^A-Za-z0-9])|电信[ _-]*163|電信[ _-]*163|ChinaNet[ _-]*163|ChinaNet[ _-]*Backbone)|((^|[^A-Za-z0-9])BGP($|[^A-Za-z0-9])|多线[ _-]*BGP|多線[ _-]*BGP|三网[ _-]*BGP|三網[ _-]*BGP)|((^|[^A-Za-z0-9])Anycast($|[^A-Za-z0-9])|任播)|((^|[^A-Za-z0-9])NTT($|[^A-Za-z0-9])|NTT[ _-]*Communications|AS2914)|((^|[^A-Za-z0-9])PCCW($|[^A-Za-z0-9])|PCCW[ _-]*Global)|((^|[^A-Za-z0-9])HGC($|[^A-Za-z0-9])|HGC[ _-]*Global)|((^|[^A-Za-z0-9])HKT($|[^A-Za-z0-9])|Hong[ _-]*Kong[ _-]*Telecommunications)|((^|[^A-Za-z0-9])IIJ($|[^A-Za-z0-9])|Internet[ _-]*Initiative[ _-]*Japan|AS2497)|(Soft[ _-]*Bank|软银|軟銀|AS17676)|(HiNet|中華電信|中华电信|AS3462)|(Arelion|Telia[ _-]*Carrier|Telia[ _-]*International[ _-]*Carrier|AS1299)|(Cogent|Cogent[ _-]*Communications|AS174)|((^|[^A-Za-z0-9])GTT($|[^A-Za-z0-9])|GTT[ _-]*Communications|AS3257)|(Lumen|Level[ _-]*3|Level3|CenturyLink|AS3356)|(HE\.NET|Hurricane[ _-]*Electric|(^|[^A-Za-z0-9])HE($|[^A-Za-z0-9])|AS6939)|(Zayo|Zayo[ _-]*Group|AS6461)|(Telstra|Telstra[ _-]*Global|AS4637|AS1221)|(TATA|Tata[ _-]*Communications|AS6453)|(Equinix|Equinix[ _-]*IX|Equinix[ _-]*Internet[ _-]*Exchange)|(Peering|Peer[ _-]*to[ _-]*Peer|(^|[^A-Za-z0-9])Peer($|[^A-Za-z0-9])|(^|[^A-Za-z0-9])IXP?($|[^A-Za-z0-9])|对等互联|對等互聯)|(Transit|Transit[ _-]*Route|IP[ _-]*Transit|Global[ _-]*Transit|转接|轉接|国际转接|國際轉接)|(中转|中轉|中继|中繼|Relay|Proxy[ _-]*Relay|Forward|Forwarding|转发|轉發)|(隧道|Tunnel|Tunnelled|Tunneled|Tunnel[ _-]*Route)|((^|[^A-Za-z])ISP($|[^A-Za-z])|ISP[ _-]*IP|ISPIP|运营商IP|運營商IP|运营商网络|運營商網絡)|(标准线路|標準線路|Standard[ _-]*Line)|(普通优化|普通優化|普通[ _-]*Optimized)|(国际线路|國際線路|国际出口|國際出口)|(骨干|骨幹|Backbone))'
+    'icon': 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png'
+    'emoji': '⚖️'
+    'order': 2
+    'default': false
+  'low':
+    'name': '低质量'
+    'abbr': 'LOW'
+    'regexp': '(?i)(((^|[^A-Za-z])IDC($|[^A-Za-z])|机房|機房|机房IP|機房IP|Datacenter|Data[ _-]*Center|Datacenter[ _-]*IP|Data[ _-]*Center[ _-]*IP|Hosting[ _-]*IP)|(移动IP|移動IP|移动网络IP|移動網絡IP|Mobile[ _-]*IP|Mobile[ _-]*Network|Cellular[ _-]*IP|Cellular[ _-]*Network|4G[ _-]*IP|5G[ _-]*IP)|(低质量|低質量|Low[ _-]*Quality)|(低速|Low[ _-]*Speed)|(普通线路|普通線路|一般线路|一般線路|Basic[ _-]*Line)|(共享|Shared)|(廉价|廉價|Budget|Economy)|(限速|Throttled|Rate[ _-]*Limited)|(备用线路|備用線路|Fallback[ _-]*Line))'
+    'icon': 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Unavailable.png'
+    'emoji': '🐢'
+    'order': 3
+    'default': true

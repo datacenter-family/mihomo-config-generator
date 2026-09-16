@@ -1,24 +1,42 @@
-# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
-
 proxy-groups:
-  - name: "🧅 [TOR]Tor服务"
-    type: fallback
-    interval: 5
+  - name: "🧅 TOR · Tor服务"
+    type: select
     proxies:
-      - __[TOR][HI]高质量线路
-      - __[TOR][STD]标准线路
-      - __[BACKUP][GLOBAL]全局备用线路
+      - "· TOR · AUTO · 自动"
+      - "· TOR · MANUAL · 手动"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
+  - name: "· TOR · AUTO · 自动"
+    type: fallback
+    hidden: true
+    interval: 5
+    proxies: []
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+    x-dynamic-proxies:
+      flatten: true
+      dimensions:
+        - matcher: qualities
+          as: quality
+          include: [high, standard, low]
+          name-template: "· TOR · {quality_abbr} · {quality_name}线路"
+          generated-group:
+            type: fallback
+            hidden: true
+            include-all: false
+            include-all-providers: false
+            include-all-proxies: false
+        - matcher: regions
+          as: region
+          name-template: "· TOR · {quality_abbr} · {region_abbr} · {region_name}"
+          generated-group:
+            type: url-test
+            hidden: true
+  - name: "· TOR · MANUAL · 手动"
+    type: select
 
-  - name: __[TOR][HI]高质量线路
-    type: url-test
-    filter: '(?i)(香港|Hong[ _-]*Kong|\bHK\b|HKG|台湾|台灣|Taiwan|\bTW\b|TWN|新加坡|Singapore|\bSG\b|SGP)'
-
-  - name: __[TOR][STD]标准线路
-    type: url-test
-    filter: '(?i)(日本|Japan|\bJP\b|JPN|美国|美國|United[ _-]*States|\bUS\b|\bUSA\b|America)'
 
 rule-providers:
   tor_domain:
@@ -42,5 +60,5 @@ rule-providers:
     format: yaml
 
 rules:
-  - 'RULE-SET,tor_domain,🧅 [TOR]Tor服务'
-  - 'RULE-SET,tor_classical,🧅 [TOR]Tor服务'
+  - 'RULE-SET,tor_domain,🧅 TOR · Tor服务'
+  - 'RULE-SET,tor_classical,🧅 TOR · Tor服务'

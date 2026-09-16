@@ -1,0 +1,2013 @@
+# 全球国家/地区节点匹配规则集
+# 版本: v2.1
+# 更新日期: 2026-09-16
+#
+# 字段:
+# - name: 中文国家/地区名称
+# - abbr: ISO 3166-1 alpha-2
+# - alpha3: ISO 3166-1 alpha-3
+# - regexp: 国家/地区节点名匹配正则；包含 abbr + alpha3
+# - icon: FlagCDN 图标
+# - emoji: 国旗/地区旗帜 Emoji
+# - order: 距离广东的地理距离顺序，1 为最近
+#
+# 说明:
+# - 共 249 个 ISO 3166-1 国家/地区
+# - 港、澳、台分别独立为 HK / MO / TW
+# - regexp 兼容 Mihomo(Go/RE2) 与 Surge 常用正则能力
+# - ISO 简称通过字母边界保护，降低短代码误匹配
+# - order 仅表示地理距离顺序，不代表网络时延
+
+'regions':
+  # 'cn':
+  #   'name': '中国'
+  #   'abbr': 'CN'
+  #   'alpha3': 'CHN'
+  #   'regexp': '(?i)(China|People''s[ _-]*Republic[ _-]*of[ _-]*China|People’s[ _-]*Republic[ _-]*of[ _-]*China|中国|中國|🇨🇳|Mainland[ _-]*China|PRC|中国大陆|中國大陸|(^|[^A-Za-z])(CN|CHN)($|[^A-Za-z]))'
+  #   'icon': 'https://flagcdn.com/w80/cn.png'
+  #   'emoji': '🇨🇳'
+  #   'order': 1
+  'mo':
+    'name': '澳门'
+    'abbr': 'MO'
+    'alpha3': 'MAC'
+    'regexp': '(?i)(Macao|Macao[ _-]*Special[ _-]*Administrative[ _-]*Region[ _-]*of[ _-]*China|Macao[ _-]*SAR[ _-]*China|中国澳门特别行政区|中國澳門特別行政區|🇲🇴|Macau|澳门|澳門|(^|[^A-Za-z])(MO|MAC)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mo.png'
+    'emoji': '🇲🇴'
+    'order': 2
+  'hk':
+    'name': '香港'
+    'abbr': 'HK'
+    'alpha3': 'HKG'
+    'regexp': '(?i)(Hong[ _-]*Kong|Hong[ _-]*Kong[ _-]*Special[ _-]*Administrative[ _-]*Region[ _-]*of[ _-]*China|Hong[ _-]*Kong[ _-]*SAR[ _-]*China|中国香港特别行政区|中國香港特別行政區|🇭🇰|HongKong|香港|(^|[^A-Za-z])(HK|HKG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/hk.png'
+    'emoji': '🇭🇰'
+    'order': 3
+  'tw':
+    'name': '台湾'
+    'abbr': 'TW'
+    'alpha3': 'TWN'
+    'regexp': '(?i)(Taiwan,[ _-]*Province[ _-]*of[ _-]*China|Taiwan|台湾|台灣|🇹🇼|臺灣|(^|[^A-Za-z])(TW|TWN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tw.png'
+    'emoji': '🇹🇼'
+    'order': 4
+  'vn':
+    'name': '越南'
+    'abbr': 'VN'
+    'alpha3': 'VNM'
+    'regexp': '(?i)(Viet[ _-]*Nam|Socialist[ _-]*Republic[ _-]*of[ _-]*Viet[ _-]*Nam|Vietnam|越南|🇻🇳|(^|[^A-Za-z])(VN|VNM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/vn.png'
+    'emoji': '🇻🇳'
+    'order': 5
+  'la':
+    'name': '老挝'
+    'abbr': 'LA'
+    'alpha3': 'LAO'
+    'regexp': '(?i)(Lao[ _-]*People''s[ _-]*Democratic[ _-]*Republic|Lao[ _-]*People’s[ _-]*Democratic[ _-]*Republic|Laos|老挝|寮國|🇱🇦|Lao|(^|[^A-Za-z])(LA|LAO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/la.png'
+    'emoji': '🇱🇦'
+    'order': 6
+  'kh':
+    'name': '柬埔寨'
+    'abbr': 'KH'
+    'alpha3': 'KHM'
+    'regexp': '(?i)(Cambodia|Kingdom[ _-]*of[ _-]*Cambodia|柬埔寨|🇰🇭|(^|[^A-Za-z])(KH|KHM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kh.png'
+    'emoji': '🇰🇭'
+    'order': 7
+  'ph':
+    'name': '菲律宾'
+    'abbr': 'PH'
+    'alpha3': 'PHL'
+    'regexp': '(?i)(Philippines|Republic[ _-]*of[ _-]*the[ _-]*Philippines|菲律宾|菲律賓|🇵🇭|(^|[^A-Za-z])(PH|PHL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ph.png'
+    'emoji': '🇵🇭'
+    'order': 8
+  'th':
+    'name': '泰国'
+    'abbr': 'TH'
+    'alpha3': 'THA'
+    'regexp': '(?i)(Thailand|Kingdom[ _-]*of[ _-]*Thailand|泰国|泰國|🇹🇭|(^|[^A-Za-z])(TH|THA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/th.png'
+    'emoji': '🇹🇭'
+    'order': 9
+  'mm':
+    'name': '缅甸'
+    'abbr': 'MM'
+    'alpha3': 'MMR'
+    'regexp': '(?i)(Myanmar|Republic[ _-]*of[ _-]*Myanmar|Myanmar[ _-]*\(Burma\)|缅甸|緬甸|🇲🇲|Burma|(^|[^A-Za-z])(MM|MMR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mm.png'
+    'emoji': '🇲🇲'
+    'order': 10
+  'kr':
+    'name': '韩国'
+    'abbr': 'KR'
+    'alpha3': 'KOR'
+    'regexp': '(?i)(Korea,[ _-]*Republic[ _-]*of|South[ _-]*Korea|韩国|南韓|🇰🇷|Korea|Republic[ _-]*of[ _-]*Korea|韓國|南韩|(^|[^A-Za-z])(KR|KOR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kr.png'
+    'emoji': '🇰🇷'
+    'order': 11
+  'bn':
+    'name': '文莱'
+    'abbr': 'BN'
+    'alpha3': 'BRN'
+    'regexp': '(?i)(Brunei[ _-]*Darussalam|Brunei|文莱|汶萊|🇧🇳|(^|[^A-Za-z])(BN|BRN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bn.png'
+    'emoji': '🇧🇳'
+    'order': 12
+  'kp':
+    'name': '朝鲜'
+    'abbr': 'KP'
+    'alpha3': 'PRK'
+    'regexp': '(?i)(Korea,[ _-]*Democratic[ _-]*People''s[ _-]*Republic[ _-]*of|Korea,[ _-]*Democratic[ _-]*People’s[ _-]*Republic[ _-]*of|Democratic[ _-]*People''s[ _-]*Republic[ _-]*of[ _-]*Korea|Democratic[ _-]*People’s[ _-]*Republic[ _-]*of[ _-]*Korea|North[ _-]*Korea|朝鲜|北韓|🇰🇵|DPRK|朝鮮|北韩|(^|[^A-Za-z])(KP|PRK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kp.png'
+    'emoji': '🇰🇵'
+    'order': 13
+  'my':
+    'name': '马来西亚'
+    'abbr': 'MY'
+    'alpha3': 'MYS'
+    'regexp': '(?i)(Malaysia|马来西亚|馬來西亞|🇲🇾|大马|大馬|(^|[^A-Za-z])(MY|MYS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/my.png'
+    'emoji': '🇲🇾'
+    'order': 14
+  'bt':
+    'name': '不丹'
+    'abbr': 'BT'
+    'alpha3': 'BTN'
+    'regexp': '(?i)(Bhutan|Kingdom[ _-]*of[ _-]*Bhutan|不丹|🇧🇹|(^|[^A-Za-z])(BT|BTN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bt.png'
+    'emoji': '🇧🇹'
+    'order': 15
+  'bd':
+    'name': '孟加拉国'
+    'abbr': 'BD'
+    'alpha3': 'BGD'
+    'regexp': '(?i)(Bangladesh|People''s[ _-]*Republic[ _-]*of[ _-]*Bangladesh|People’s[ _-]*Republic[ _-]*of[ _-]*Bangladesh|孟加拉国|孟加拉|🇧🇩|(^|[^A-Za-z])(BD|BGD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bd.png'
+    'emoji': '🇧🇩'
+    'order': 16
+  'mn':
+    'name': '蒙古'
+    'abbr': 'MN'
+    'alpha3': 'MNG'
+    'regexp': '(?i)(Mongolia|蒙古|🇲🇳|(^|[^A-Za-z])(MN|MNG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mn.png'
+    'emoji': '🇲🇳'
+    'order': 17
+  'sg':
+    'name': '新加坡'
+    'abbr': 'SG'
+    'alpha3': 'SGP'
+    'regexp': '(?i)(Singapore|Republic[ _-]*of[ _-]*Singapore|新加坡|🇸🇬|狮城|獅城|(^|[^A-Za-z])(SG|SGP)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sg.png'
+    'emoji': '🇸🇬'
+    'order': 18
+  'jp':
+    'name': '日本'
+    'abbr': 'JP'
+    'alpha3': 'JPN'
+    'regexp': '(?i)(Japan|日本|🇯🇵|(^|[^A-Za-z])(JP|JPN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/jp.png'
+    'emoji': '🇯🇵'
+    'order': 19
+  'pw':
+    'name': '帕劳'
+    'abbr': 'PW'
+    'alpha3': 'PLW'
+    'regexp': '(?i)(Palau|Republic[ _-]*of[ _-]*Palau|帕劳|帛琉|🇵🇼|(^|[^A-Za-z])(PW|PLW)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pw.png'
+    'emoji': '🇵🇼'
+    'order': 20
+  'np':
+    'name': '尼泊尔'
+    'abbr': 'NP'
+    'alpha3': 'NPL'
+    'regexp': '(?i)(Nepal|Federal[ _-]*Democratic[ _-]*Republic[ _-]*of[ _-]*Nepal|尼泊尔|尼泊爾|🇳🇵|(^|[^A-Za-z])(NP|NPL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/np.png'
+    'emoji': '🇳🇵'
+    'order': 21
+  'id':
+    'name': '印度尼西亚'
+    'abbr': 'ID'
+    'alpha3': 'IDN'
+    'regexp': '(?i)(Indonesia|Republic[ _-]*of[ _-]*Indonesia|印度尼西亚|印尼|🇮🇩|印度尼西亞|(^|[^A-Za-z])(ID|IDN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/id.png'
+    'emoji': '🇮🇩'
+    'order': 22
+  'gu':
+    'name': '关岛'
+    'abbr': 'GU'
+    'alpha3': 'GUM'
+    'regexp': '(?i)(Guam|关岛|關島|🇬🇺|(^|[^A-Za-z])(GU|GUM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gu.png'
+    'emoji': '🇬🇺'
+    'order': 23
+  'mp':
+    'name': '北马里亚纳群岛'
+    'abbr': 'MP'
+    'alpha3': 'MNP'
+    'regexp': '(?i)(Northern[ _-]*Mariana[ _-]*Islands|Commonwealth[ _-]*of[ _-]*the[ _-]*Northern[ _-]*Mariana[ _-]*Islands|北马里亚纳群岛|北馬利安納群島|🇲🇵|(^|[^A-Za-z])(MP|MNP)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mp.png'
+    'emoji': '🇲🇵'
+    'order': 24
+  'in':
+    'name': '印度'
+    'abbr': 'IN'
+    'alpha3': 'IND'
+    'regexp': '(?i)(India|Republic[ _-]*of[ _-]*India|印度|🇮🇳|(^|[^A-Za-z])(IN|IND)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/in.png'
+    'emoji': '🇮🇳'
+    'order': 25
+  'tl':
+    'name': '东帝汶'
+    'abbr': 'TL'
+    'alpha3': 'TLS'
+    'regexp': '(?i)(Timor-Leste|Democratic[ _-]*Republic[ _-]*of[ _-]*Timor-Leste|东帝汶|東帝汶|🇹🇱|East[ _-]*Timor|(^|[^A-Za-z])(TL|TLS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tl.png'
+    'emoji': '🇹🇱'
+    'order': 26
+  'cx':
+    'name': '圣诞岛'
+    'abbr': 'CX'
+    'alpha3': 'CXR'
+    'regexp': '(?i)(Christmas[ _-]*Island|圣诞岛|聖誕島|🇨🇽|(^|[^A-Za-z])(CX|CXR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cx.png'
+    'emoji': '🇨🇽'
+    'order': 27
+  'lk':
+    'name': '斯里兰卡'
+    'abbr': 'LK'
+    'alpha3': 'LKA'
+    'regexp': '(?i)(Sri[ _-]*Lanka|Democratic[ _-]*Socialist[ _-]*Republic[ _-]*of[ _-]*Sri[ _-]*Lanka|斯里兰卡|斯里蘭卡|🇱🇰|(^|[^A-Za-z])(LK|LKA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lk.png'
+    'emoji': '🇱🇰'
+    'order': 28
+  'kg':
+    'name': '吉尔吉斯斯坦'
+    'abbr': 'KG'
+    'alpha3': 'KGZ'
+    'regexp': '(?i)(Kyrgyzstan|Kyrgyz[ _-]*Republic|吉尔吉斯斯坦|吉爾吉斯|🇰🇬|(^|[^A-Za-z])(KG|KGZ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kg.png'
+    'emoji': '🇰🇬'
+    'order': 29
+  'ru':
+    'name': '俄罗斯'
+    'abbr': 'RU'
+    'alpha3': 'RUS'
+    'regexp': '(?i)(Russian[ _-]*Federation|Russia|俄罗斯|俄羅斯|🇷🇺|(^|[^A-Za-z])(RU|RUS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ru.png'
+    'emoji': '🇷🇺'
+    'order': 30
+  'tj':
+    'name': '塔吉克斯坦'
+    'abbr': 'TJ'
+    'alpha3': 'TJK'
+    'regexp': '(?i)(Tajikistan|Republic[ _-]*of[ _-]*Tajikistan|塔吉克斯坦|塔吉克|🇹🇯|(^|[^A-Za-z])(TJ|TJK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tj.png'
+    'emoji': '🇹🇯'
+    'order': 31
+  'pk':
+    'name': '巴基斯坦'
+    'abbr': 'PK'
+    'alpha3': 'PAK'
+    'regexp': '(?i)(Pakistan|Islamic[ _-]*Republic[ _-]*of[ _-]*Pakistan|巴基斯坦|🇵🇰|(^|[^A-Za-z])(PK|PAK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pk.png'
+    'emoji': '🇵🇰'
+    'order': 32
+  'cc':
+    'name': '科科斯（基林）群岛'
+    'abbr': 'CC'
+    'alpha3': 'CCK'
+    'regexp': '(?i)(Cocos[ _-]*\(Keeling\)[ _-]*Islands|科科斯（基林）群岛|科克斯（基靈）群島|🇨🇨|(^|[^A-Za-z])(CC|CCK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cc.png'
+    'emoji': '🇨🇨'
+    'order': 33
+  'af':
+    'name': '阿富汗'
+    'abbr': 'AF'
+    'alpha3': 'AFG'
+    'regexp': '(?i)(Afghanistan|Islamic[ _-]*Republic[ _-]*of[ _-]*Afghanistan|阿富汗|🇦🇫|(^|[^A-Za-z])(AF|AFG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/af.png'
+    'emoji': '🇦🇫'
+    'order': 34
+  'kz':
+    'name': '哈萨克斯坦'
+    'abbr': 'KZ'
+    'alpha3': 'KAZ'
+    'regexp': '(?i)(Kazakhstan|Republic[ _-]*of[ _-]*Kazakhstan|哈萨克斯坦|哈薩克|🇰🇿|(^|[^A-Za-z])(KZ|KAZ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kz.png'
+    'emoji': '🇰🇿'
+    'order': 35
+  'mv':
+    'name': '马尔代夫'
+    'abbr': 'MV'
+    'alpha3': 'MDV'
+    'regexp': '(?i)(Maldives|Republic[ _-]*of[ _-]*Maldives|马尔代夫|馬爾地夫|🇲🇻|(^|[^A-Za-z])(MV|MDV)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mv.png'
+    'emoji': '🇲🇻'
+    'order': 36
+  'pg':
+    'name': '巴布亚新几内亚'
+    'abbr': 'PG'
+    'alpha3': 'PNG'
+    'regexp': '(?i)(Papua[ _-]*New[ _-]*Guinea|Independent[ _-]*State[ _-]*of[ _-]*Papua[ _-]*New[ _-]*Guinea|巴布亚新几内亚|巴布亞紐幾內亞|🇵🇬|(^|[^A-Za-z])(PG|PNG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pg.png'
+    'emoji': '🇵🇬'
+    'order': 37
+  'uz':
+    'name': '乌兹别克斯坦'
+    'abbr': 'UZ'
+    'alpha3': 'UZB'
+    'regexp': '(?i)(Uzbekistan|Republic[ _-]*of[ _-]*Uzbekistan|乌兹别克斯坦|烏茲別克|🇺🇿|(^|[^A-Za-z])(UZ|UZB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/uz.png'
+    'emoji': '🇺🇿'
+    'order': 38
+  'fm':
+    'name': '密克罗尼西亚'
+    'abbr': 'FM'
+    'alpha3': 'FSM'
+    'regexp': '(?i)(Micronesia,[ _-]*Federated[ _-]*States[ _-]*of|Federated[ _-]*States[ _-]*of[ _-]*Micronesia|Micronesia|密克罗尼西亚|密克羅尼西亞|🇫🇲|(^|[^A-Za-z])(FM|FSM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/fm.png'
+    'emoji': '🇫🇲'
+    'order': 39
+  'tm':
+    'name': '土库曼斯坦'
+    'abbr': 'TM'
+    'alpha3': 'TKM'
+    'regexp': '(?i)(Turkmenistan|土库曼斯坦|土庫曼|🇹🇲|(^|[^A-Za-z])(TM|TKM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tm.png'
+    'emoji': '🇹🇲'
+    'order': 40
+  'um':
+    'name': '美国本土外小岛屿'
+    'abbr': 'UM'
+    'alpha3': 'UMI'
+    'regexp': '(?i)(United[ _-]*States[ _-]*Minor[ _-]*Outlying[ _-]*Islands|U\.S\.[ _-]*Outlying[ _-]*Islands|美国本土外小岛屿|美國本土外小島嶼|🇺🇲|(^|[^A-Za-z])(UM|UMI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/um.png'
+    'emoji': '🇺🇲'
+    'order': 41
+  'io':
+    'name': '英属印度洋领地'
+    'abbr': 'IO'
+    'alpha3': 'IOT'
+    'regexp': '(?i)(British[ _-]*Indian[ _-]*Ocean[ _-]*Territory|英属印度洋领地|英屬印度洋領地|🇮🇴|(^|[^A-Za-z])(IO|IOT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/io.png'
+    'emoji': '🇮🇴'
+    'order': 42
+  'om':
+    'name': '阿曼'
+    'abbr': 'OM'
+    'alpha3': 'OMN'
+    'regexp': '(?i)(Oman|Sultanate[ _-]*of[ _-]*Oman|阿曼|🇴🇲|(^|[^A-Za-z])(OM|OMN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/om.png'
+    'emoji': '🇴🇲'
+    'order': 43
+  'ir':
+    'name': '伊朗'
+    'abbr': 'IR'
+    'alpha3': 'IRN'
+    'regexp': '(?i)(Iran,[ _-]*Islamic[ _-]*Republic[ _-]*of|Islamic[ _-]*Republic[ _-]*of[ _-]*Iran|Iran|伊朗|🇮🇷|(^|[^A-Za-z])(IR|IRN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ir.png'
+    'emoji': '🇮🇷'
+    'order': 44
+  'au':
+    'name': '澳大利亚'
+    'abbr': 'AU'
+    'alpha3': 'AUS'
+    'regexp': '(?i)(Australia|澳大利亚|澳洲|🇦🇺|(^|[^A-Za-z])(AU|AUS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/au.png'
+    'emoji': '🇦🇺'
+    'order': 45
+  'ae':
+    'name': '阿拉伯联合酋长国'
+    'abbr': 'AE'
+    'alpha3': 'ARE'
+    'regexp': '(?i)(United[ _-]*Arab[ _-]*Emirates|阿拉伯联合酋长国|阿拉伯聯合大公國|🇦🇪|UAE|阿联酋|阿聯酋|(^|[^A-Za-z])(AE|ARE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ae.png'
+    'emoji': '🇦🇪'
+    'order': 46
+  'mh':
+    'name': '马绍尔群岛'
+    'abbr': 'MH'
+    'alpha3': 'MHL'
+    'regexp': '(?i)(Marshall[ _-]*Islands|Republic[ _-]*of[ _-]*the[ _-]*Marshall[ _-]*Islands|马绍尔群岛|馬紹爾群島|🇲🇭|(^|[^A-Za-z])(MH|MHL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mh.png'
+    'emoji': '🇲🇭'
+    'order': 47
+  'sb':
+    'name': '所罗门群岛'
+    'abbr': 'SB'
+    'alpha3': 'SLB'
+    'regexp': '(?i)(Solomon[ _-]*Islands|所罗门群岛|索羅門群島|🇸🇧|(^|[^A-Za-z])(SB|SLB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sb.png'
+    'emoji': '🇸🇧'
+    'order': 48
+  'qa':
+    'name': '卡塔尔'
+    'abbr': 'QA'
+    'alpha3': 'QAT'
+    'regexp': '(?i)(Qatar|State[ _-]*of[ _-]*Qatar|卡塔尔|卡達|🇶🇦|(^|[^A-Za-z])(QA|QAT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/qa.png'
+    'emoji': '🇶🇦'
+    'order': 49
+  'bh':
+    'name': '巴林'
+    'abbr': 'BH'
+    'alpha3': 'BHR'
+    'regexp': '(?i)(Bahrain|Kingdom[ _-]*of[ _-]*Bahrain|巴林|🇧🇭|(^|[^A-Za-z])(BH|BHR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bh.png'
+    'emoji': '🇧🇭'
+    'order': 50
+  'az':
+    'name': '阿塞拜疆'
+    'abbr': 'AZ'
+    'alpha3': 'AZE'
+    'regexp': '(?i)(Azerbaijan|Republic[ _-]*of[ _-]*Azerbaijan|阿塞拜疆|亞塞拜然|🇦🇿|(^|[^A-Za-z])(AZ|AZE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/az.png'
+    'emoji': '🇦🇿'
+    'order': 51
+  'nr':
+    'name': '瑙鲁'
+    'abbr': 'NR'
+    'alpha3': 'NRU'
+    'regexp': '(?i)(Nauru|Republic[ _-]*of[ _-]*Nauru|瑙鲁|諾魯|🇳🇷|(^|[^A-Za-z])(NR|NRU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/nr.png'
+    'emoji': '🇳🇷'
+    'order': 52
+  'am':
+    'name': '亚美尼亚'
+    'abbr': 'AM'
+    'alpha3': 'ARM'
+    'regexp': '(?i)(Armenia|Republic[ _-]*of[ _-]*Armenia|亚美尼亚|亞美尼亞|🇦🇲|(^|[^A-Za-z])(AM|ARM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/am.png'
+    'emoji': '🇦🇲'
+    'order': 53
+  'ge':
+    'name': '格鲁吉亚'
+    'abbr': 'GE'
+    'alpha3': 'GEO'
+    'regexp': '(?i)(Georgia|格鲁吉亚|喬治亞|🇬🇪|(^|[^A-Za-z])(GE|GEO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ge.png'
+    'emoji': '🇬🇪'
+    'order': 54
+  'kw':
+    'name': '科威特'
+    'abbr': 'KW'
+    'alpha3': 'KWT'
+    'regexp': '(?i)(Kuwait|State[ _-]*of[ _-]*Kuwait|科威特|🇰🇼|(^|[^A-Za-z])(KW|KWT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kw.png'
+    'emoji': '🇰🇼'
+    'order': 55
+  'iq':
+    'name': '伊拉克'
+    'abbr': 'IQ'
+    'alpha3': 'IRQ'
+    'regexp': '(?i)(Iraq|Republic[ _-]*of[ _-]*Iraq|伊拉克|🇮🇶|(^|[^A-Za-z])(IQ|IRQ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/iq.png'
+    'emoji': '🇮🇶'
+    'order': 56
+  'sa':
+    'name': '沙特阿拉伯'
+    'abbr': 'SA'
+    'alpha3': 'SAU'
+    'regexp': '(?i)(Saudi[ _-]*Arabia|Kingdom[ _-]*of[ _-]*Saudi[ _-]*Arabia|沙特阿拉伯|沙烏地阿拉伯|🇸🇦|(^|[^A-Za-z])(SA|SAU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sa.png'
+    'emoji': '🇸🇦'
+    'order': 57
+  'ye':
+    'name': '也门'
+    'abbr': 'YE'
+    'alpha3': 'YEM'
+    'regexp': '(?i)(Yemen|Republic[ _-]*of[ _-]*Yemen|也门|葉門|🇾🇪|(^|[^A-Za-z])(YE|YEM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ye.png'
+    'emoji': '🇾🇪'
+    'order': 58
+  'ki':
+    'name': '基里巴斯'
+    'abbr': 'KI'
+    'alpha3': 'KIR'
+    'regexp': '(?i)(Kiribati|Republic[ _-]*of[ _-]*Kiribati|基里巴斯|吉里巴斯|🇰🇮|(^|[^A-Za-z])(KI|KIR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ki.png'
+    'emoji': '🇰🇮'
+    'order': 59
+  'so':
+    'name': '索马里'
+    'abbr': 'SO'
+    'alpha3': 'SOM'
+    'regexp': '(?i)(Somalia|Federal[ _-]*Republic[ _-]*of[ _-]*Somalia|索马里|索馬利亞|🇸🇴|(^|[^A-Za-z])(SO|SOM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/so.png'
+    'emoji': '🇸🇴'
+    'order': 60
+  'sc':
+    'name': '塞舌尔'
+    'abbr': 'SC'
+    'alpha3': 'SYC'
+    'regexp': '(?i)(Seychelles|Republic[ _-]*of[ _-]*Seychelles|塞舌尔|塞席爾|🇸🇨|(^|[^A-Za-z])(SC|SYC)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sc.png'
+    'emoji': '🇸🇨'
+    'order': 61
+  'sy':
+    'name': '叙利亚'
+    'abbr': 'SY'
+    'alpha3': 'SYR'
+    'regexp': '(?i)(Syrian[ _-]*Arab[ _-]*Republic|Syria|叙利亚|敘利亞|🇸🇾|(^|[^A-Za-z])(SY|SYR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sy.png'
+    'emoji': '🇸🇾'
+    'order': 62
+  'vu':
+    'name': '瓦努阿图'
+    'abbr': 'VU'
+    'alpha3': 'VUT'
+    'regexp': '(?i)(Vanuatu|Republic[ _-]*of[ _-]*Vanuatu|瓦努阿图|萬那杜|🇻🇺|(^|[^A-Za-z])(VU|VUT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/vu.png'
+    'emoji': '🇻🇺'
+    'order': 63
+  'tr':
+    'name': '土耳其'
+    'abbr': 'TR'
+    'alpha3': 'TUR'
+    'regexp': '(?i)(Türkiye|Republic[ _-]*of[ _-]*Türkiye|土耳其|🇹🇷|Turkey|(^|[^A-Za-z])(TR|TUR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tr.png'
+    'emoji': '🇹🇷'
+    'order': 64
+  'ua':
+    'name': '乌克兰'
+    'abbr': 'UA'
+    'alpha3': 'UKR'
+    'regexp': '(?i)(Ukraine|乌克兰|烏克蘭|🇺🇦|(^|[^A-Za-z])(UA|UKR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ua.png'
+    'emoji': '🇺🇦'
+    'order': 65
+  'lb':
+    'name': '黎巴嫩'
+    'abbr': 'LB'
+    'alpha3': 'LBN'
+    'regexp': '(?i)(Lebanon|Lebanese[ _-]*Republic|黎巴嫩|🇱🇧|(^|[^A-Za-z])(LB|LBN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lb.png'
+    'emoji': '🇱🇧'
+    'order': 66
+  'dj':
+    'name': '吉布提'
+    'abbr': 'DJ'
+    'alpha3': 'DJI'
+    'regexp': '(?i)(Djibouti|Republic[ _-]*of[ _-]*Djibouti|吉布提|吉布地|🇩🇯|(^|[^A-Za-z])(DJ|DJI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/dj.png'
+    'emoji': '🇩🇯'
+    'order': 67
+  'nc':
+    'name': '新喀里多尼亚'
+    'abbr': 'NC'
+    'alpha3': 'NCL'
+    'regexp': '(?i)(New[ _-]*Caledonia|新喀里多尼亚|新喀里多尼亞|🇳🇨|(^|[^A-Za-z])(NC|NCL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/nc.png'
+    'emoji': '🇳🇨'
+    'order': 68
+  'jo':
+    'name': '约旦'
+    'abbr': 'JO'
+    'alpha3': 'JOR'
+    'regexp': '(?i)(Jordan|Hashemite[ _-]*Kingdom[ _-]*of[ _-]*Jordan|约旦|約旦|🇯🇴|(^|[^A-Za-z])(JO|JOR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/jo.png'
+    'emoji': '🇯🇴'
+    'order': 69
+  'sj':
+    'name': '斯瓦尔巴和扬马延'
+    'abbr': 'SJ'
+    'alpha3': 'SJM'
+    'regexp': '(?i)(Svalbard[ _-]*and[ _-]*Jan[ _-]*Mayen|Svalbard[ _-]*&[ _-]*Jan[ _-]*Mayen|斯瓦尔巴和扬马延|挪威屬斯瓦巴及尖棉|🇸🇯|(^|[^A-Za-z])(SJ|SJM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sj.png'
+    'emoji': '🇸🇯'
+    'order': 70
+  'fi':
+    'name': '芬兰'
+    'abbr': 'FI'
+    'alpha3': 'FIN'
+    'regexp': '(?i)(Finland|Republic[ _-]*of[ _-]*Finland|芬兰|芬蘭|🇫🇮|(^|[^A-Za-z])(FI|FIN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/fi.png'
+    'emoji': '🇫🇮'
+    'order': 71
+  'ps':
+    'name': '巴勒斯坦'
+    'abbr': 'PS'
+    'alpha3': 'PSE'
+    'regexp': '(?i)(Palestine,[ _-]*State[ _-]*of|the[ _-]*State[ _-]*of[ _-]*Palestine|Palestinian[ _-]*Territories|巴勒斯坦领土|巴勒斯坦自治區|🇵🇸|Palestine|巴勒斯坦|(^|[^A-Za-z])(PS|PSE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ps.png'
+    'emoji': '🇵🇸'
+    'order': 72
+  'il':
+    'name': '以色列'
+    'abbr': 'IL'
+    'alpha3': 'ISR'
+    'regexp': '(?i)(Israel|State[ _-]*of[ _-]*Israel|以色列|🇮🇱|(^|[^A-Za-z])(IL|ISR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/il.png'
+    'emoji': '🇮🇱'
+    'order': 73
+  'ee':
+    'name': '爱沙尼亚'
+    'abbr': 'EE'
+    'alpha3': 'EST'
+    'regexp': '(?i)(Estonia|Republic[ _-]*of[ _-]*Estonia|爱沙尼亚|愛沙尼亞|🇪🇪|(^|[^A-Za-z])(EE|EST)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ee.png'
+    'emoji': '🇪🇪'
+    'order': 74
+  'by':
+    'name': '白俄罗斯'
+    'abbr': 'BY'
+    'alpha3': 'BLR'
+    'regexp': '(?i)(Belarus|Republic[ _-]*of[ _-]*Belarus|白俄罗斯|白俄羅斯|🇧🇾|(^|[^A-Za-z])(BY|BLR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/by.png'
+    'emoji': '🇧🇾'
+    'order': 75
+  'cy':
+    'name': '塞浦路斯'
+    'abbr': 'CY'
+    'alpha3': 'CYP'
+    'regexp': '(?i)(Cyprus|Republic[ _-]*of[ _-]*Cyprus|塞浦路斯|賽普勒斯|🇨🇾|(^|[^A-Za-z])(CY|CYP)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cy.png'
+    'emoji': '🇨🇾'
+    'order': 76
+  'md':
+    'name': '摩尔多瓦'
+    'abbr': 'MD'
+    'alpha3': 'MDA'
+    'regexp': '(?i)(Moldova,[ _-]*Republic[ _-]*of|Republic[ _-]*of[ _-]*Moldova|Moldova|摩尔多瓦|摩爾多瓦|🇲🇩|(^|[^A-Za-z])(MD|MDA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/md.png'
+    'emoji': '🇲🇩'
+    'order': 77
+  'mu':
+    'name': '毛里求斯'
+    'abbr': 'MU'
+    'alpha3': 'MUS'
+    'regexp': '(?i)(Mauritius|Republic[ _-]*of[ _-]*Mauritius|毛里求斯|模里西斯|🇲🇺|(^|[^A-Za-z])(MU|MUS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mu.png'
+    'emoji': '🇲🇺'
+    'order': 78
+  'lv':
+    'name': '拉脱维亚'
+    'abbr': 'LV'
+    'alpha3': 'LVA'
+    'regexp': '(?i)(Latvia|Republic[ _-]*of[ _-]*Latvia|拉脱维亚|拉脫維亞|🇱🇻|(^|[^A-Za-z])(LV|LVA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lv.png'
+    'emoji': '🇱🇻'
+    'order': 79
+  'er':
+    'name': '厄立特里亚'
+    'abbr': 'ER'
+    'alpha3': 'ERI'
+    'regexp': '(?i)(Eritrea|the[ _-]*State[ _-]*of[ _-]*Eritrea|厄立特里亚|厄利垂亞|🇪🇷|(^|[^A-Za-z])(ER|ERI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/er.png'
+    'emoji': '🇪🇷'
+    'order': 80
+  'lt':
+    'name': '立陶宛'
+    'abbr': 'LT'
+    'alpha3': 'LTU'
+    'regexp': '(?i)(Lithuania|Republic[ _-]*of[ _-]*Lithuania|立陶宛|🇱🇹|(^|[^A-Za-z])(LT|LTU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lt.png'
+    'emoji': '🇱🇹'
+    'order': 81
+  'tv':
+    'name': '图瓦卢'
+    'abbr': 'TV'
+    'alpha3': 'TUV'
+    'regexp': '(?i)(Tuvalu|图瓦卢|吐瓦魯|🇹🇻|(^|[^A-Za-z])(TUV|TV)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tv.png'
+    'emoji': '🇹🇻'
+    'order': 82
+  'ax':
+    'name': '奥兰群岛'
+    'abbr': 'AX'
+    'alpha3': 'ALA'
+    'regexp': '(?i)(Åland[ _-]*Islands|奥兰群岛|奧蘭群島|🇦🇽|(^|[^A-Za-z])(AX|ALA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ax.png'
+    'emoji': '🇦🇽'
+    'order': 83
+  're':
+    'name': '留尼汪'
+    'abbr': 'RE'
+    'alpha3': 'REU'
+    'regexp': '(?i)(Réunion|留尼汪|留尼旺|🇷🇪|(^|[^A-Za-z])(RE|REU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/re.png'
+    'emoji': '🇷🇪'
+    'order': 84
+  'ro':
+    'name': '罗马尼亚'
+    'abbr': 'RO'
+    'alpha3': 'ROU'
+    'regexp': '(?i)(Romania|罗马尼亚|羅馬尼亞|🇷🇴|(^|[^A-Za-z])(RO|ROU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ro.png'
+    'emoji': '🇷🇴'
+    'order': 85
+  'fj':
+    'name': '斐济'
+    'abbr': 'FJ'
+    'alpha3': 'FJI'
+    'regexp': '(?i)(Fiji|Republic[ _-]*of[ _-]*Fiji|斐济|斐濟|🇫🇯|(^|[^A-Za-z])(FJ|FJI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/fj.png'
+    'emoji': '🇫🇯'
+    'order': 86
+  'bg':
+    'name': '保加利亚'
+    'abbr': 'BG'
+    'alpha3': 'BGR'
+    'regexp': '(?i)(Bulgaria|Republic[ _-]*of[ _-]*Bulgaria|保加利亚|保加利亞|🇧🇬|(^|[^A-Za-z])(BG|BGR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bg.png'
+    'emoji': '🇧🇬'
+    'order': 87
+  'se':
+    'name': '瑞典'
+    'abbr': 'SE'
+    'alpha3': 'SWE'
+    'regexp': '(?i)(Sweden|Kingdom[ _-]*of[ _-]*Sweden|瑞典|🇸🇪|(^|[^A-Za-z])(SE|SWE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/se.png'
+    'emoji': '🇸🇪'
+    'order': 88
+  'et':
+    'name': '埃塞俄比亚'
+    'abbr': 'ET'
+    'alpha3': 'ETH'
+    'regexp': '(?i)(Ethiopia|Federal[ _-]*Democratic[ _-]*Republic[ _-]*of[ _-]*Ethiopia|埃塞俄比亚|衣索比亞|🇪🇹|(^|[^A-Za-z])(ET|ETH)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/et.png'
+    'emoji': '🇪🇹'
+    'order': 89
+  'pl':
+    'name': '波兰'
+    'abbr': 'PL'
+    'alpha3': 'POL'
+    'regexp': '(?i)(Poland|Republic[ _-]*of[ _-]*Poland|波兰|波蘭|🇵🇱|(^|[^A-Za-z])(PL|POL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pl.png'
+    'emoji': '🇵🇱'
+    'order': 90
+  'eg':
+    'name': '埃及'
+    'abbr': 'EG'
+    'alpha3': 'EGY'
+    'regexp': '(?i)(Egypt|Arab[ _-]*Republic[ _-]*of[ _-]*Egypt|埃及|🇪🇬|(^|[^A-Za-z])(EG|EGY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/eg.png'
+    'emoji': '🇪🇬'
+    'order': 91
+  'nf':
+    'name': '诺福克岛'
+    'abbr': 'NF'
+    'alpha3': 'NFK'
+    'regexp': '(?i)(Norfolk[ _-]*Island|诺福克岛|諾福克島|🇳🇫|(^|[^A-Za-z])(NF|NFK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/nf.png'
+    'emoji': '🇳🇫'
+    'order': 92
+  'sk':
+    'name': '斯洛伐克'
+    'abbr': 'SK'
+    'alpha3': 'SVK'
+    'regexp': '(?i)(Slovakia|Slovak[ _-]*Republic|斯洛伐克|🇸🇰|(^|[^A-Za-z])(SK|SVK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sk.png'
+    'emoji': '🇸🇰'
+    'order': 93
+  'hu':
+    'name': '匈牙利'
+    'abbr': 'HU'
+    'alpha3': 'HUN'
+    'regexp': '(?i)(Hungary|匈牙利|🇭🇺|(^|[^A-Za-z])(HU|HUN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/hu.png'
+    'emoji': '🇭🇺'
+    'order': 94
+  'no':
+    'name': '挪威'
+    'abbr': 'NO'
+    'alpha3': 'NOR'
+    'regexp': '(?i)(Norway|Kingdom[ _-]*of[ _-]*Norway|挪威|🇳🇴|(^|[^A-Za-z])(NO|NOR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/no.png'
+    'emoji': '🇳🇴'
+    'order': 95
+  'mk':
+    'name': '北马其顿'
+    'abbr': 'MK'
+    'alpha3': 'MKD'
+    'regexp': '(?i)(North[ _-]*Macedonia|Republic[ _-]*of[ _-]*North[ _-]*Macedonia|北马其顿|北馬其頓|🇲🇰|Macedonia|(^|[^A-Za-z])(MK|MKD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mk.png'
+    'emoji': '🇲🇰'
+    'order': 96
+  'yt':
+    'name': '马约特'
+    'abbr': 'YT'
+    'alpha3': 'MYT'
+    'regexp': '(?i)(Mayotte|马约特|馬約特島|🇾🇹|(^|[^A-Za-z])(YT|MYT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/yt.png'
+    'emoji': '🇾🇹'
+    'order': 97
+  'ke':
+    'name': '肯尼亚'
+    'abbr': 'KE'
+    'alpha3': 'KEN'
+    'regexp': '(?i)(Kenya|Republic[ _-]*of[ _-]*Kenya|肯尼亚|肯亞|🇰🇪|(^|[^A-Za-z])(KE|KEN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ke.png'
+    'emoji': '🇰🇪'
+    'order': 98
+  'km':
+    'name': '科摩罗'
+    'abbr': 'KM'
+    'alpha3': 'COM'
+    'regexp': '(?i)(Comoros|Union[ _-]*of[ _-]*the[ _-]*Comoros|科摩罗|葛摩|🇰🇲|(^|[^A-Za-z])(KM|COM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/km.png'
+    'emoji': '🇰🇲'
+    'order': 99
+  'gr':
+    'name': '希腊'
+    'abbr': 'GR'
+    'alpha3': 'GRC'
+    'regexp': '(?i)(Greece|Hellenic[ _-]*Republic|希腊|希臘|🇬🇷|(^|[^A-Za-z])(GR|GRC)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gr.png'
+    'emoji': '🇬🇷'
+    'order': 100
+  'me':
+    'name': '黑山'
+    'abbr': 'ME'
+    'alpha3': 'MNE'
+    'regexp': '(?i)(Montenegro|黑山|蒙特內哥羅|🇲🇪|(^|[^A-Za-z])(ME|MNE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/me.png'
+    'emoji': '🇲🇪'
+    'order': 101
+  'cz':
+    'name': '捷克'
+    'abbr': 'CZ'
+    'alpha3': 'CZE'
+    'regexp': '(?i)(Czechia|Czech[ _-]*Republic|捷克|🇨🇿|(^|[^A-Za-z])(CZ|CZE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cz.png'
+    'emoji': '🇨🇿'
+    'order': 102
+  'al':
+    'name': '阿尔巴尼亚'
+    'abbr': 'AL'
+    'alpha3': 'ALB'
+    'regexp': '(?i)(Albania|Republic[ _-]*of[ _-]*Albania|阿尔巴尼亚|阿爾巴尼亞|🇦🇱|(^|[^A-Za-z])(AL|ALB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/al.png'
+    'emoji': '🇦🇱'
+    'order': 103
+  'ba':
+    'name': '波斯尼亚和黑塞哥维那'
+    'abbr': 'BA'
+    'alpha3': 'BIH'
+    'regexp': '(?i)(Bosnia[ _-]*and[ _-]*Herzegovina|Republic[ _-]*of[ _-]*Bosnia[ _-]*and[ _-]*Herzegovina|Bosnia[ _-]*&[ _-]*Herzegovina|波斯尼亚和黑塞哥维那|波士尼亞與赫塞哥維納|🇧🇦|(^|[^A-Za-z])(BA|BIH)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ba.png'
+    'emoji': '🇧🇦'
+    'order': 104
+  'mg':
+    'name': '马达加斯加'
+    'abbr': 'MG'
+    'alpha3': 'MDG'
+    'regexp': '(?i)(Madagascar|Republic[ _-]*of[ _-]*Madagascar|马达加斯加|馬達加斯加|🇲🇬|(^|[^A-Za-z])(MG|MDG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mg.png'
+    'emoji': '🇲🇬'
+    'order': 105
+  'dk':
+    'name': '丹麦'
+    'abbr': 'DK'
+    'alpha3': 'DNK'
+    'regexp': '(?i)(Denmark|Kingdom[ _-]*of[ _-]*Denmark|丹麦|丹麥|🇩🇰|(^|[^A-Za-z])(DK|DNK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/dk.png'
+    'emoji': '🇩🇰'
+    'order': 106
+  'wf':
+    'name': '瓦利斯和富图纳'
+    'abbr': 'WF'
+    'alpha3': 'WLF'
+    'regexp': '(?i)(Wallis[ _-]*and[ _-]*Futuna|Wallis[ _-]*&[ _-]*Futuna|瓦利斯和富图纳|瓦利斯群島和富圖那群島|🇼🇫|(^|[^A-Za-z])(WF|WLF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/wf.png'
+    'emoji': '🇼🇫'
+    'order': 107
+  'sd':
+    'name': '苏丹'
+    'abbr': 'SD'
+    'alpha3': 'SDN'
+    'regexp': '(?i)(Sudan|Republic[ _-]*of[ _-]*the[ _-]*Sudan|苏丹|蘇丹|🇸🇩|(^|[^A-Za-z])(SD|SDN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sd.png'
+    'emoji': '🇸🇩'
+    'order': 108
+  'rs':
+    'name': '塞尔维亚'
+    'abbr': 'RS'
+    'alpha3': 'SRB'
+    'regexp': '(?i)(Serbia|Republic[ _-]*of[ _-]*Serbia|塞尔维亚|塞爾維亞|🇷🇸|(^|[^A-Za-z])(RS|SRB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/rs.png'
+    'emoji': '🇷🇸'
+    'order': 109
+  'hr':
+    'name': '克罗地亚'
+    'abbr': 'HR'
+    'alpha3': 'HRV'
+    'regexp': '(?i)(Croatia|Republic[ _-]*of[ _-]*Croatia|克罗地亚|克羅埃西亞|🇭🇷|(^|[^A-Za-z])(HR|HRV)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/hr.png'
+    'emoji': '🇭🇷'
+    'order': 110
+  'si':
+    'name': '斯洛文尼亚'
+    'abbr': 'SI'
+    'alpha3': 'SVN'
+    'regexp': '(?i)(Slovenia|Republic[ _-]*of[ _-]*Slovenia|斯洛文尼亚|斯洛維尼亞|🇸🇮|(^|[^A-Za-z])(SI|SVN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/si.png'
+    'emoji': '🇸🇮'
+    'order': 111
+  'at':
+    'name': '奥地利'
+    'abbr': 'AT'
+    'alpha3': 'AUT'
+    'regexp': '(?i)(Austria|Republic[ _-]*of[ _-]*Austria|奥地利|奧地利|🇦🇹|(^|[^A-Za-z])(AT|AUT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/at.png'
+    'emoji': '🇦🇹'
+    'order': 112
+  'tk':
+    'name': '托克劳'
+    'abbr': 'TK'
+    'alpha3': 'TKL'
+    'regexp': '(?i)(Tokelau|托克劳|托克勞群島|🇹🇰|(^|[^A-Za-z])(TK|TKL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tk.png'
+    'emoji': '🇹🇰'
+    'order': 113
+  'de':
+    'name': '德国'
+    'abbr': 'DE'
+    'alpha3': 'DEU'
+    'regexp': '(?i)(Germany|Federal[ _-]*Republic[ _-]*of[ _-]*Germany|德国|德國|🇩🇪|Deutschland|(^|[^A-Za-z])(DE|DEU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/de.png'
+    'emoji': '🇩🇪'
+    'order': 114
+  'ss':
+    'name': '南苏丹'
+    'abbr': 'SS'
+    'alpha3': 'SSD'
+    'regexp': '(?i)(South[ _-]*Sudan|Republic[ _-]*of[ _-]*South[ _-]*Sudan|南苏丹|南蘇丹|🇸🇸|(^|[^A-Za-z])(SSD|SS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ss.png'
+    'emoji': '🇸🇸'
+    'order': 115
+  'sm':
+    'name': '圣马力诺'
+    'abbr': 'SM'
+    'alpha3': 'SMR'
+    'regexp': '(?i)(San[ _-]*Marino|Republic[ _-]*of[ _-]*San[ _-]*Marino|圣马力诺|聖馬利諾|🇸🇲|(^|[^A-Za-z])(SM|SMR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sm.png'
+    'emoji': '🇸🇲'
+    'order': 116
+  'ws':
+    'name': '萨摩亚'
+    'abbr': 'WS'
+    'alpha3': 'WSM'
+    'regexp': '(?i)(Samoa|Independent[ _-]*State[ _-]*of[ _-]*Samoa|萨摩亚|薩摩亞|🇼🇸|(^|[^A-Za-z])(WSM|WS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ws.png'
+    'emoji': '🇼🇸'
+    'order': 117
+  'it':
+    'name': '意大利'
+    'abbr': 'IT'
+    'alpha3': 'ITA'
+    'regexp': '(?i)(Italy|Italian[ _-]*Republic|意大利|義大利|🇮🇹|(^|[^A-Za-z])(IT|ITA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/it.png'
+    'emoji': '🇮🇹'
+    'order': 118
+  'ug':
+    'name': '乌干达'
+    'abbr': 'UG'
+    'alpha3': 'UGA'
+    'regexp': '(?i)(Uganda|Republic[ _-]*of[ _-]*Uganda|乌干达|烏干達|🇺🇬|(^|[^A-Za-z])(UG|UGA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ug.png'
+    'emoji': '🇺🇬'
+    'order': 119
+  'nl':
+    'name': '荷兰'
+    'abbr': 'NL'
+    'alpha3': 'NLD'
+    'regexp': '(?i)(Netherlands|Kingdom[ _-]*of[ _-]*the[ _-]*Netherlands|荷兰|荷蘭|🇳🇱|Holland|(^|[^A-Za-z])(NL|NLD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/nl.png'
+    'emoji': '🇳🇱'
+    'order': 120
+  'tz':
+    'name': '坦桑尼亚'
+    'abbr': 'TZ'
+    'alpha3': 'TZA'
+    'regexp': '(?i)(Tanzania,[ _-]*United[ _-]*Republic[ _-]*of|United[ _-]*Republic[ _-]*of[ _-]*Tanzania|Tanzania|坦桑尼亚|坦尚尼亞|🇹🇿|坦桑尼亞|(^|[^A-Za-z])(TZ|TZA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tz.png'
+    'emoji': '🇹🇿'
+    'order': 121
+  'li':
+    'name': '列支敦士登'
+    'abbr': 'LI'
+    'alpha3': 'LIE'
+    'regexp': '(?i)(Liechtenstein|Principality[ _-]*of[ _-]*Liechtenstein|列支敦士登|列支敦斯登|🇱🇮|(^|[^A-Za-z])(LI|LIE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/li.png'
+    'emoji': '🇱🇮'
+    'order': 122
+  'to':
+    'name': '汤加'
+    'abbr': 'TO'
+    'alpha3': 'TON'
+    'regexp': '(?i)(Tonga|Kingdom[ _-]*of[ _-]*Tonga|汤加|東加|🇹🇴|(^|[^A-Za-z])(TO|TON)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/to.png'
+    'emoji': '🇹🇴'
+    'order': 123
+  'va':
+    'name': '梵蒂冈'
+    'abbr': 'VA'
+    'alpha3': 'VAT'
+    'regexp': '(?i)(Holy[ _-]*See[ _-]*\(Vatican[ _-]*City[ _-]*State\)|Vatican[ _-]*City|梵蒂冈|梵蒂岡|🇻🇦|Vatican|(^|[^A-Za-z])(VA|VAT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/va.png'
+    'emoji': '🇻🇦'
+    'order': 124
+  'fo':
+    'name': '法罗群岛'
+    'abbr': 'FO'
+    'alpha3': 'FRO'
+    'regexp': '(?i)(Faroe[ _-]*Islands|法罗群岛|法羅群島|🇫🇴|(^|[^A-Za-z])(FO|FRO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/fo.png'
+    'emoji': '🇫🇴'
+    'order': 125
+  'tf':
+    'name': '法属南部领地'
+    'abbr': 'TF'
+    'alpha3': 'ATF'
+    'regexp': '(?i)(French[ _-]*Southern[ _-]*Territories|法属南部领地|法屬南部屬地|🇹🇫|(^|[^A-Za-z])(TF|ATF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tf.png'
+    'emoji': '🇹🇫'
+    'order': 126
+  'lu':
+    'name': '卢森堡'
+    'abbr': 'LU'
+    'alpha3': 'LUX'
+    'regexp': '(?i)(Luxembourg|Grand[ _-]*Duchy[ _-]*of[ _-]*Luxembourg|卢森堡|盧森堡|🇱🇺|(^|[^A-Za-z])(LU|LUX)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lu.png'
+    'emoji': '🇱🇺'
+    'order': 127
+  'ch':
+    'name': '瑞士'
+    'abbr': 'CH'
+    'alpha3': 'CHE'
+    'regexp': '(?i)(Switzerland|Swiss[ _-]*Confederation|瑞士|🇨🇭|(^|[^A-Za-z])(CH|CHE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ch.png'
+    'emoji': '🇨🇭'
+    'order': 128
+  'gl':
+    'name': '格陵兰'
+    'abbr': 'GL'
+    'alpha3': 'GRL'
+    'regexp': '(?i)(Greenland|格陵兰|格陵蘭|🇬🇱|(^|[^A-Za-z])(GL|GRL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gl.png'
+    'emoji': '🇬🇱'
+    'order': 129
+  'mt':
+    'name': '马耳他'
+    'abbr': 'MT'
+    'alpha3': 'MLT'
+    'regexp': '(?i)(Malta|Republic[ _-]*of[ _-]*Malta|马耳他|馬爾他|🇲🇹|(^|[^A-Za-z])(MT|MLT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mt.png'
+    'emoji': '🇲🇹'
+    'order': 130
+  'be':
+    'name': '比利时'
+    'abbr': 'BE'
+    'alpha3': 'BEL'
+    'regexp': '(?i)(Belgium|Kingdom[ _-]*of[ _-]*Belgium|比利时|比利時|🇧🇪|(^|[^A-Za-z])(BE|BEL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/be.png'
+    'emoji': '🇧🇪'
+    'order': 131
+  'as':
+    'name': '美属萨摩亚'
+    'abbr': 'AS'
+    'alpha3': 'ASM'
+    'regexp': '(?i)(American[ _-]*Samoa|美属萨摩亚|美屬薩摩亞|🇦🇸|(^|[^A-Za-z])(AS|ASM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/as.png'
+    'emoji': '🇦🇸'
+    'order': 132
+  'is':
+    'name': '冰岛'
+    'abbr': 'IS'
+    'alpha3': 'ISL'
+    'regexp': '(?i)(Iceland|Republic[ _-]*of[ _-]*Iceland|冰岛|冰島|🇮🇸|(^|[^A-Za-z])(IS|ISL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/is.png'
+    'emoji': '🇮🇸'
+    'order': 133
+  'hm':
+    'name': '赫德岛和麦克唐纳群岛'
+    'abbr': 'HM'
+    'alpha3': 'HMD'
+    'regexp': '(?i)(Heard[ _-]*Island[ _-]*and[ _-]*McDonald[ _-]*Islands|Heard[ _-]*&[ _-]*McDonald[ _-]*Islands|赫德岛和麦克唐纳群岛|赫德島及麥唐納群島|🇭🇲|(^|[^A-Za-z])(HM|HMD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/hm.png'
+    'emoji': '🇭🇲'
+    'order': 134
+  'rw':
+    'name': '卢旺达'
+    'abbr': 'RW'
+    'alpha3': 'RWA'
+    'regexp': '(?i)(Rwanda|Rwandese[ _-]*Republic|卢旺达|盧安達|🇷🇼|(^|[^A-Za-z])(RW|RWA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/rw.png'
+    'emoji': '🇷🇼'
+    'order': 135
+  'mc':
+    'name': '摩纳哥'
+    'abbr': 'MC'
+    'alpha3': 'MCO'
+    'regexp': '(?i)(Monaco|Principality[ _-]*of[ _-]*Monaco|摩纳哥|摩納哥|🇲🇨|(^|[^A-Za-z])(MC|MCO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mc.png'
+    'emoji': '🇲🇨'
+    'order': 136
+  'gb':
+    'name': '英国'
+    'abbr': 'GB'
+    'alpha3': 'GBR'
+    'regexp': '(?i)(United[ _-]*Kingdom|United[ _-]*Kingdom[ _-]*of[ _-]*Great[ _-]*Britain[ _-]*and[ _-]*Northern[ _-]*Ireland|英国|英國|🇬🇧|UK|U\.K\.|Britain|Great[ _-]*Britain|England|(^|[^A-Za-z])(GB|GBR|UK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gb.png'
+    'emoji': '🇬🇧'
+    'order': 137
+  'bi':
+    'name': '布隆迪'
+    'abbr': 'BI'
+    'alpha3': 'BDI'
+    'regexp': '(?i)(Burundi|Republic[ _-]*of[ _-]*Burundi|布隆迪|蒲隆地|🇧🇮|(^|[^A-Za-z])(BI|BDI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bi.png'
+    'emoji': '🇧🇮'
+    'order': 138
+  'nz':
+    'name': '新西兰'
+    'abbr': 'NZ'
+    'alpha3': 'NZL'
+    'regexp': '(?i)(New[ _-]*Zealand|新西兰|紐西蘭|🇳🇿|(^|[^A-Za-z])(NZ|NZL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/nz.png'
+    'emoji': '🇳🇿'
+    'order': 139
+  'ly':
+    'name': '利比亚'
+    'abbr': 'LY'
+    'alpha3': 'LBY'
+    'regexp': '(?i)(Libya|利比亚|利比亞|🇱🇾|(^|[^A-Za-z])(LY|LBY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ly.png'
+    'emoji': '🇱🇾'
+    'order': 140
+  'mw':
+    'name': '马拉维'
+    'abbr': 'MW'
+    'alpha3': 'MWI'
+    'regexp': '(?i)(Malawi|Republic[ _-]*of[ _-]*Malawi|马拉维|馬拉威|🇲🇼|(^|[^A-Za-z])(MW|MWI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mw.png'
+    'emoji': '🇲🇼'
+    'order': 141
+  'im':
+    'name': '马恩岛'
+    'abbr': 'IM'
+    'alpha3': 'IMN'
+    'regexp': '(?i)(Isle[ _-]*of[ _-]*Man|马恩岛|曼島|🇮🇲|(^|[^A-Za-z])(IM|IMN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/im.png'
+    'emoji': '🇮🇲'
+    'order': 142
+  'nu':
+    'name': '纽埃'
+    'abbr': 'NU'
+    'alpha3': 'NIU'
+    'regexp': '(?i)(Niue|纽埃|紐埃島|🇳🇺|(^|[^A-Za-z])(NU|NIU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/nu.png'
+    'emoji': '🇳🇺'
+    'order': 143
+  'mz':
+    'name': '莫桑比克'
+    'abbr': 'MZ'
+    'alpha3': 'MOZ'
+    'regexp': '(?i)(Mozambique|Republic[ _-]*of[ _-]*Mozambique|莫桑比克|莫三比克|🇲🇿|(^|[^A-Za-z])(MZ|MOZ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mz.png'
+    'emoji': '🇲🇿'
+    'order': 144
+  'fr':
+    'name': '法国'
+    'abbr': 'FR'
+    'alpha3': 'FRA'
+    'regexp': '(?i)(France|French[ _-]*Republic|法国|法國|🇫🇷|(^|[^A-Za-z])(FR|FRA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/fr.png'
+    'emoji': '🇫🇷'
+    'order': 145
+  'je':
+    'name': '泽西岛'
+    'abbr': 'JE'
+    'alpha3': 'JEY'
+    'regexp': '(?i)(Jersey|泽西岛|澤西島|🇯🇪|(^|[^A-Za-z])(JE|JEY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/je.png'
+    'emoji': '🇯🇪'
+    'order': 146
+  'gg':
+    'name': '根西岛'
+    'abbr': 'GG'
+    'alpha3': 'GGY'
+    'regexp': '(?i)(Guernsey|根西岛|根息|🇬🇬|(^|[^A-Za-z])(GG|GGY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gg.png'
+    'emoji': '🇬🇬'
+    'order': 147
+  'td':
+    'name': '乍得'
+    'abbr': 'TD'
+    'alpha3': 'TCD'
+    'regexp': '(?i)(Chad|Republic[ _-]*of[ _-]*Chad|乍得|查德|🇹🇩|(^|[^A-Za-z])(TD|TCD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/td.png'
+    'emoji': '🇹🇩'
+    'order': 148
+  'tn':
+    'name': '突尼斯'
+    'abbr': 'TN'
+    'alpha3': 'TUN'
+    'regexp': '(?i)(Tunisia|Republic[ _-]*of[ _-]*Tunisia|突尼斯|突尼西亞|🇹🇳|(^|[^A-Za-z])(TN|TUN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tn.png'
+    'emoji': '🇹🇳'
+    'order': 149
+  'ie':
+    'name': '爱尔兰'
+    'abbr': 'IE'
+    'alpha3': 'IRL'
+    'regexp': '(?i)(Ireland|爱尔兰|愛爾蘭|🇮🇪|(^|[^A-Za-z])(IE|IRL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ie.png'
+    'emoji': '🇮🇪'
+    'order': 150
+  'cd':
+    'name': '刚果（金）'
+    'abbr': 'CD'
+    'alpha3': 'COD'
+    'regexp': '(?i)(Congo,[ _-]*The[ _-]*Democratic[ _-]*Republic[ _-]*of[ _-]*the|Congo[ _-]*-[ _-]*Kinshasa|刚果（金）|剛果（金夏沙）|🇨🇩|DR[ _-]*Congo|DRC|Congo[ _-]*Kinshasa|刚果金|剛果金|(^|[^A-Za-z])(CD|COD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cd.png'
+    'emoji': '🇨🇩'
+    'order': 151
+  'ad':
+    'name': '安道尔'
+    'abbr': 'AD'
+    'alpha3': 'AND'
+    'regexp': '(?i)(Andorra|Principality[ _-]*of[ _-]*Andorra|安道尔|安道爾|🇦🇩|(^|[^A-Za-z])(AD|AND)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ad.png'
+    'emoji': '🇦🇩'
+    'order': 152
+  'cf':
+    'name': '中非共和国'
+    'abbr': 'CF'
+    'alpha3': 'CAF'
+    'regexp': '(?i)(Central[ _-]*African[ _-]*Republic|中非共和国|中非共和國|🇨🇫|(^|[^A-Za-z])(CAF|CF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cf.png'
+    'emoji': '🇨🇫'
+    'order': 153
+  'zm':
+    'name': '赞比亚'
+    'abbr': 'ZM'
+    'alpha3': 'ZMB'
+    'regexp': '(?i)(Zambia|Republic[ _-]*of[ _-]*Zambia|赞比亚|尚比亞|🇿🇲|(^|[^A-Za-z])(ZM|ZMB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/zm.png'
+    'emoji': '🇿🇲'
+    'order': 154
+  'zw':
+    'name': '津巴布韦'
+    'abbr': 'ZW'
+    'alpha3': 'ZWE'
+    'regexp': '(?i)(Zimbabwe|Republic[ _-]*of[ _-]*Zimbabwe|津巴布韦|辛巴威|🇿🇼|(^|[^A-Za-z])(ZW|ZWE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/zw.png'
+    'emoji': '🇿🇼'
+    'order': 155
+  'sz':
+    'name': '斯威士兰'
+    'abbr': 'SZ'
+    'alpha3': 'SWZ'
+    'regexp': '(?i)(Eswatini|Kingdom[ _-]*of[ _-]*Eswatini|斯威士兰|史瓦帝尼|🇸🇿|Swaziland|(^|[^A-Za-z])(SZ|SWZ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sz.png'
+    'emoji': '🇸🇿'
+    'order': 156
+  'ca':
+    'name': '加拿大'
+    'abbr': 'CA'
+    'alpha3': 'CAN'
+    'regexp': '(?i)(Canada|加拿大|🇨🇦|(^|[^A-Za-z])(CA|CAN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ca.png'
+    'emoji': '🇨🇦'
+    'order': 157
+  'es':
+    'name': '西班牙'
+    'abbr': 'ES'
+    'alpha3': 'ESP'
+    'regexp': '(?i)(Spain|Kingdom[ _-]*of[ _-]*Spain|西班牙|🇪🇸|(^|[^A-Za-z])(ES|ESP)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/es.png'
+    'emoji': '🇪🇸'
+    'order': 158
+  'dz':
+    'name': '阿尔及利亚'
+    'abbr': 'DZ'
+    'alpha3': 'DZA'
+    'regexp': '(?i)(Algeria|People''s[ _-]*Democratic[ _-]*Republic[ _-]*of[ _-]*Algeria|People’s[ _-]*Democratic[ _-]*Republic[ _-]*of[ _-]*Algeria|阿尔及利亚|阿爾及利亞|🇩🇿|(^|[^A-Za-z])(DZ|DZA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/dz.png'
+    'emoji': '🇩🇿'
+    'order': 159
+  'ck':
+    'name': '库克群岛'
+    'abbr': 'CK'
+    'alpha3': 'COK'
+    'regexp': '(?i)(Cook[ _-]*Islands|库克群岛|庫克群島|🇨🇰|(^|[^A-Za-z])(CK|COK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ck.png'
+    'emoji': '🇨🇰'
+    'order': 160
+  'pt':
+    'name': '葡萄牙'
+    'abbr': 'PT'
+    'alpha3': 'PRT'
+    'regexp': '(?i)(Portugal|Portuguese[ _-]*Republic|葡萄牙|🇵🇹|(^|[^A-Za-z])(PT|PRT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pt.png'
+    'emoji': '🇵🇹'
+    'order': 161
+  'ls':
+    'name': '莱索托'
+    'abbr': 'LS'
+    'alpha3': 'LSO'
+    'regexp': '(?i)(Lesotho|Kingdom[ _-]*of[ _-]*Lesotho|莱索托|賴索托|🇱🇸|(^|[^A-Za-z])(LS|LSO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ls.png'
+    'emoji': '🇱🇸'
+    'order': 162
+  'gi':
+    'name': '直布罗陀'
+    'abbr': 'GI'
+    'alpha3': 'GIB'
+    'regexp': '(?i)(Gibraltar|直布罗陀|直布羅陀|🇬🇮|(^|[^A-Za-z])(GI|GIB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gi.png'
+    'emoji': '🇬🇮'
+    'order': 163
+  'ne':
+    'name': '尼日尔'
+    'abbr': 'NE'
+    'alpha3': 'NER'
+    'regexp': '(?i)(Niger|Republic[ _-]*of[ _-]*the[ _-]*Niger|尼日尔|尼日|🇳🇪|(^|[^A-Za-z])(NE|NER)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ne.png'
+    'emoji': '🇳🇪'
+    'order': 164
+  'cm':
+    'name': '喀麦隆'
+    'abbr': 'CM'
+    'alpha3': 'CMR'
+    'regexp': '(?i)(Cameroon|Republic[ _-]*of[ _-]*Cameroon|喀麦隆|喀麥隆|🇨🇲|(^|[^A-Za-z])(CM|CMR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cm.png'
+    'emoji': '🇨🇲'
+    'order': 165
+  'bw':
+    'name': '博茨瓦纳'
+    'abbr': 'BW'
+    'alpha3': 'BWA'
+    'regexp': '(?i)(Botswana|Republic[ _-]*of[ _-]*Botswana|博茨瓦纳|波札那|🇧🇼|(^|[^A-Za-z])(BW|BWA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bw.png'
+    'emoji': '🇧🇼'
+    'order': 166
+  'cg':
+    'name': '刚果（布）'
+    'abbr': 'CG'
+    'alpha3': 'COG'
+    'regexp': '(?i)(Congo|Republic[ _-]*of[ _-]*the[ _-]*Congo|Congo[ _-]*-[ _-]*Brazzaville|刚果（布）|剛果（布拉薩）|🇨🇬|Congo[ _-]*Brazzaville|刚果布|剛果布|(^|[^A-Za-z])(CG|COG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cg.png'
+    'emoji': '🇨🇬'
+    'order': 167
+  'ma':
+    'name': '摩洛哥'
+    'abbr': 'MA'
+    'alpha3': 'MAR'
+    'regexp': '(?i)(Morocco|Kingdom[ _-]*of[ _-]*Morocco|摩洛哥|🇲🇦|(^|[^A-Za-z])(MA|MAR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ma.png'
+    'emoji': '🇲🇦'
+    'order': 168
+  'ao':
+    'name': '安哥拉'
+    'abbr': 'AO'
+    'alpha3': 'AGO'
+    'regexp': '(?i)(Angola|Republic[ _-]*of[ _-]*Angola|安哥拉|🇦🇴|(^|[^A-Za-z])(AO|AGO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ao.png'
+    'emoji': '🇦🇴'
+    'order': 169
+  'ng':
+    'name': '尼日利亚'
+    'abbr': 'NG'
+    'alpha3': 'NGA'
+    'regexp': '(?i)(Nigeria|Federal[ _-]*Republic[ _-]*of[ _-]*Nigeria|尼日利亚|奈及利亞|🇳🇬|(^|[^A-Za-z])(NG|NGA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ng.png'
+    'emoji': '🇳🇬'
+    'order': 170
+  'za':
+    'name': '南非'
+    'abbr': 'ZA'
+    'alpha3': 'ZAF'
+    'regexp': '(?i)(South[ _-]*Africa|Republic[ _-]*of[ _-]*South[ _-]*Africa|南非|🇿🇦|(^|[^A-Za-z])(ZA|ZAF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/za.png'
+    'emoji': '🇿🇦'
+    'order': 171
+  'ga':
+    'name': '加蓬'
+    'abbr': 'GA'
+    'alpha3': 'GAB'
+    'regexp': '(?i)(Gabon|Gabonese[ _-]*Republic|加蓬|加彭|🇬🇦|(^|[^A-Za-z])(GA|GAB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ga.png'
+    'emoji': '🇬🇦'
+    'order': 172
+  'gq':
+    'name': '赤道几内亚'
+    'abbr': 'GQ'
+    'alpha3': 'GNQ'
+    'regexp': '(?i)(Equatorial[ _-]*Guinea|Republic[ _-]*of[ _-]*Equatorial[ _-]*Guinea|赤道几内亚|赤道幾內亞|🇬🇶|(^|[^A-Za-z])(GQ|GNQ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gq.png'
+    'emoji': '🇬🇶'
+    'order': 173
+  'na':
+    'name': '纳米比亚'
+    'abbr': 'NA'
+    'alpha3': 'NAM'
+    'regexp': '(?i)(Namibia|Republic[ _-]*of[ _-]*Namibia|纳米比亚|納米比亞|🇳🇦|(^|[^A-Za-z])(NA|NAM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/na.png'
+    'emoji': '🇳🇦'
+    'order': 174
+  'st':
+    'name': '圣多美和普林西比'
+    'abbr': 'ST'
+    'alpha3': 'STP'
+    'regexp': '(?i)(Sao[ _-]*Tome[ _-]*and[ _-]*Principe|Democratic[ _-]*Republic[ _-]*of[ _-]*Sao[ _-]*Tome[ _-]*and[ _-]*Principe|São[ _-]*Tomé[ _-]*&[ _-]*Príncipe|圣多美和普林西比|聖多美普林西比|🇸🇹|(^|[^A-Za-z])(ST|STP)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/st.png'
+    'emoji': '🇸🇹'
+    'order': 175
+  'bj':
+    'name': '贝宁'
+    'abbr': 'BJ'
+    'alpha3': 'BEN'
+    'regexp': '(?i)(Benin|Republic[ _-]*of[ _-]*Benin|贝宁|貝南|🇧🇯|(^|[^A-Za-z])(BJ|BEN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bj.png'
+    'emoji': '🇧🇯'
+    'order': 176
+  'aq':
+    'name': '南极洲'
+    'abbr': 'AQ'
+    'alpha3': 'ATA'
+    'regexp': '(?i)(Antarctica|南极洲|南極洲|🇦🇶|(^|[^A-Za-z])(AQ|ATA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/aq.png'
+    'emoji': '🇦🇶'
+    'order': 177
+  'ml':
+    'name': '马里'
+    'abbr': 'ML'
+    'alpha3': 'MLI'
+    'regexp': '(?i)(Mali|Republic[ _-]*of[ _-]*Mali|马里|馬利|🇲🇱|(^|[^A-Za-z])(ML|MLI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ml.png'
+    'emoji': '🇲🇱'
+    'order': 178
+  'tg':
+    'name': '多哥'
+    'abbr': 'TG'
+    'alpha3': 'TGO'
+    'regexp': '(?i)(Togo|Togolese[ _-]*Republic|多哥|🇹🇬|(^|[^A-Za-z])(TG|TGO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tg.png'
+    'emoji': '🇹🇬'
+    'order': 179
+  'bf':
+    'name': '布基纳法索'
+    'abbr': 'BF'
+    'alpha3': 'BFA'
+    'regexp': '(?i)(Burkina[ _-]*Faso|布基纳法索|布吉納法索|🇧🇫|(^|[^A-Za-z])(BF|BFA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bf.png'
+    'emoji': '🇧🇫'
+    'order': 180
+  'pm':
+    'name': '圣皮埃尔和密克隆群岛'
+    'abbr': 'PM'
+    'alpha3': 'SPM'
+    'regexp': '(?i)(Saint[ _-]*Pierre[ _-]*and[ _-]*Miquelon|St\.[ _-]*Pierre[ _-]*&[ _-]*Miquelon|圣皮埃尔和密克隆群岛|聖皮埃與密克隆群島|🇵🇲|(^|[^A-Za-z])(PM|SPM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pm.png'
+    'emoji': '🇵🇲'
+    'order': 181
+  'eh':
+    'name': '西撒哈拉'
+    'abbr': 'EH'
+    'alpha3': 'ESH'
+    'regexp': '(?i)(Western[ _-]*Sahara|西撒哈拉|🇪🇭|(^|[^A-Za-z])(EH|ESH)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/eh.png'
+    'emoji': '🇪🇭'
+    'order': 182
+  'gh':
+    'name': '加纳'
+    'abbr': 'GH'
+    'alpha3': 'GHA'
+    'regexp': '(?i)(Ghana|Republic[ _-]*of[ _-]*Ghana|加纳|迦納|🇬🇭|(^|[^A-Za-z])(GH|GHA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gh.png'
+    'emoji': '🇬🇭'
+    'order': 183
+  'pf':
+    'name': '法属波利尼西亚'
+    'abbr': 'PF'
+    'alpha3': 'PYF'
+    'regexp': '(?i)(French[ _-]*Polynesia|法属波利尼西亚|法屬玻里尼西亞|🇵🇫|(^|[^A-Za-z])(PF|PYF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pf.png'
+    'emoji': '🇵🇫'
+    'order': 184
+  'mr':
+    'name': '毛里塔尼亚'
+    'abbr': 'MR'
+    'alpha3': 'MRT'
+    'regexp': '(?i)(Mauritania|Islamic[ _-]*Republic[ _-]*of[ _-]*Mauritania|毛里塔尼亚|茅利塔尼亞|🇲🇷|(^|[^A-Za-z])(MR|MRT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mr.png'
+    'emoji': '🇲🇷'
+    'order': 185
+  'ci':
+    'name': '科特迪瓦'
+    'abbr': 'CI'
+    'alpha3': 'CIV'
+    'regexp': '(?i)(Côte[ _-]*d''Ivoire|Côte[ _-]*d’Ivoire|Republic[ _-]*of[ _-]*Côte[ _-]*d''Ivoire|Republic[ _-]*of[ _-]*Côte[ _-]*d’Ivoire|科特迪瓦|象牙海岸|🇨🇮|Ivory[ _-]*Coast|Cote[ _-]*d''Ivoire|Cote[ _-]*d’Ivoire|(^|[^A-Za-z])(CI|CIV)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ci.png'
+    'emoji': '🇨🇮'
+    'order': 186
+  'us':
+    'name': '美国'
+    'abbr': 'US'
+    'alpha3': 'USA'
+    'regexp': '(?i)(United[ _-]*States|United[ _-]*States[ _-]*of[ _-]*America|美国|美國|🇺🇸|USA|U\.S\.|U\.S\.A\.|America|(^|[^A-Za-z])(US|USA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/us.png'
+    'emoji': '🇺🇸'
+    'order': 187
+  'gn':
+    'name': '几内亚'
+    'abbr': 'GN'
+    'alpha3': 'GIN'
+    'regexp': '(?i)(Guinea|Republic[ _-]*of[ _-]*Guinea|几内亚|幾內亞|🇬🇳|(^|[^A-Za-z])(GN|GIN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gn.png'
+    'emoji': '🇬🇳'
+    'order': 188
+  'sn':
+    'name': '塞内加尔'
+    'abbr': 'SN'
+    'alpha3': 'SEN'
+    'regexp': '(?i)(Senegal|Republic[ _-]*of[ _-]*Senegal|塞内加尔|塞內加爾|🇸🇳|(^|[^A-Za-z])(SN|SEN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sn.png'
+    'emoji': '🇸🇳'
+    'order': 189
+  'lr':
+    'name': '利比里亚'
+    'abbr': 'LR'
+    'alpha3': 'LBR'
+    'regexp': '(?i)(Liberia|Republic[ _-]*of[ _-]*Liberia|利比里亚|賴比瑞亞|🇱🇷|(^|[^A-Za-z])(LR|LBR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lr.png'
+    'emoji': '🇱🇷'
+    'order': 190
+  'sl':
+    'name': '塞拉利昂'
+    'abbr': 'SL'
+    'alpha3': 'SLE'
+    'regexp': '(?i)(Sierra[ _-]*Leone|Republic[ _-]*of[ _-]*Sierra[ _-]*Leone|塞拉利昂|獅子山|🇸🇱|(^|[^A-Za-z])(SL|SLE)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sl.png'
+    'emoji': '🇸🇱'
+    'order': 191
+  'gw':
+    'name': '几内亚比绍'
+    'abbr': 'GW'
+    'alpha3': 'GNB'
+    'regexp': '(?i)(Guinea-Bissau|Republic[ _-]*of[ _-]*Guinea-Bissau|几内亚比绍|幾內亞比索|🇬🇼|(^|[^A-Za-z])(GW|GNB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gw.png'
+    'emoji': '🇬🇼'
+    'order': 192
+  'gm':
+    'name': '冈比亚'
+    'abbr': 'GM'
+    'alpha3': 'GMB'
+    'regexp': '(?i)(Gambia|Republic[ _-]*of[ _-]*the[ _-]*Gambia|冈比亚|甘比亞|🇬🇲|(^|[^A-Za-z])(GM|GMB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gm.png'
+    'emoji': '🇬🇲'
+    'order': 193
+  'bv':
+    'name': '布韦岛'
+    'abbr': 'BV'
+    'alpha3': 'BVT'
+    'regexp': '(?i)(Bouvet[ _-]*Island|布韦岛|布威島|🇧🇻|(^|[^A-Za-z])(BV|BVT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bv.png'
+    'emoji': '🇧🇻'
+    'order': 194
+  'mx':
+    'name': '墨西哥'
+    'abbr': 'MX'
+    'alpha3': 'MEX'
+    'regexp': '(?i)(Mexico|United[ _-]*Mexican[ _-]*States|墨西哥|🇲🇽|(^|[^A-Za-z])(MX|MEX)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mx.png'
+    'emoji': '🇲🇽'
+    'order': 195
+  'sh':
+    'name': '圣赫勒拿'
+    'abbr': 'SH'
+    'alpha3': 'SHN'
+    'regexp': '(?i)(Saint[ _-]*Helena,[ _-]*Ascension[ _-]*and[ _-]*Tristan[ _-]*da[ _-]*Cunha|St\.[ _-]*Helena|圣赫勒拿|聖赫勒拿島|🇸🇭|(^|[^A-Za-z])(SH|SHN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sh.png'
+    'emoji': '🇸🇭'
+    'order': 196
+  'cv':
+    'name': '佛得角'
+    'abbr': 'CV'
+    'alpha3': 'CPV'
+    'regexp': '(?i)(Cabo[ _-]*Verde|Republic[ _-]*of[ _-]*Cabo[ _-]*Verde|Cape[ _-]*Verde|佛得角|維德角|🇨🇻|(^|[^A-Za-z])(CV|CPV)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cv.png'
+    'emoji': '🇨🇻'
+    'order': 197
+  'pn':
+    'name': '皮特凯恩群岛'
+    'abbr': 'PN'
+    'alpha3': 'PCN'
+    'regexp': '(?i)(Pitcairn|Pitcairn[ _-]*Islands|皮特凯恩群岛|皮特肯群島|🇵🇳|(^|[^A-Za-z])(PN|PCN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pn.png'
+    'emoji': '🇵🇳'
+    'order': 198
+  'bm':
+    'name': '百慕大'
+    'abbr': 'BM'
+    'alpha3': 'BMU'
+    'regexp': '(?i)(Bermuda|百慕大|百慕達|🇧🇲|(^|[^A-Za-z])(BM|BMU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bm.png'
+    'emoji': '🇧🇲'
+    'order': 199
+  'bs':
+    'name': '巴哈马'
+    'abbr': 'BS'
+    'alpha3': 'BHS'
+    'regexp': '(?i)(Bahamas|Commonwealth[ _-]*of[ _-]*the[ _-]*Bahamas|巴哈马|巴哈馬|🇧🇸|(^|[^A-Za-z])(BS|BHS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bs.png'
+    'emoji': '🇧🇸'
+    'order': 200
+  'cu':
+    'name': '古巴'
+    'abbr': 'CU'
+    'alpha3': 'CUB'
+    'regexp': '(?i)(Cuba|Republic[ _-]*of[ _-]*Cuba|古巴|🇨🇺|(^|[^A-Za-z])(CU|CUB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cu.png'
+    'emoji': '🇨🇺'
+    'order': 201
+  'bz':
+    'name': '伯利兹'
+    'abbr': 'BZ'
+    'alpha3': 'BLZ'
+    'regexp': '(?i)(Belize|伯利兹|貝里斯|🇧🇿|(^|[^A-Za-z])(BZ|BLZ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bz.png'
+    'emoji': '🇧🇿'
+    'order': 202
+  'tc':
+    'name': '特克斯和凯科斯群岛'
+    'abbr': 'TC'
+    'alpha3': 'TCA'
+    'regexp': '(?i)(Turks[ _-]*and[ _-]*Caicos[ _-]*Islands|Turks[ _-]*&[ _-]*Caicos[ _-]*Islands|特克斯和凯科斯群岛|土克斯及開科斯群島|🇹🇨|(^|[^A-Za-z])(TC|TCA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tc.png'
+    'emoji': '🇹🇨'
+    'order': 203
+  'gt':
+    'name': '危地马拉'
+    'abbr': 'GT'
+    'alpha3': 'GTM'
+    'regexp': '(?i)(Guatemala|Republic[ _-]*of[ _-]*Guatemala|危地马拉|瓜地馬拉|🇬🇹|(^|[^A-Za-z])(GT|GTM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gt.png'
+    'emoji': '🇬🇹'
+    'order': 204
+  'ky':
+    'name': '开曼群岛'
+    'abbr': 'KY'
+    'alpha3': 'CYM'
+    'regexp': '(?i)(Cayman[ _-]*Islands|开曼群岛|開曼群島|🇰🇾|(^|[^A-Za-z])(KY|CYM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ky.png'
+    'emoji': '🇰🇾'
+    'order': 205
+  'sv':
+    'name': '萨尔瓦多'
+    'abbr': 'SV'
+    'alpha3': 'SLV'
+    'regexp': '(?i)(El[ _-]*Salvador|Republic[ _-]*of[ _-]*El[ _-]*Salvador|萨尔瓦多|薩爾瓦多|🇸🇻|(^|[^A-Za-z])(SV|SLV)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sv.png'
+    'emoji': '🇸🇻'
+    'order': 206
+  'hn':
+    'name': '洪都拉斯'
+    'abbr': 'HN'
+    'alpha3': 'HND'
+    'regexp': '(?i)(Honduras|Republic[ _-]*of[ _-]*Honduras|洪都拉斯|宏都拉斯|🇭🇳|(^|[^A-Za-z])(HN|HND)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/hn.png'
+    'emoji': '🇭🇳'
+    'order': 207
+  'jm':
+    'name': '牙买加'
+    'abbr': 'JM'
+    'alpha3': 'JAM'
+    'regexp': '(?i)(Jamaica|牙买加|牙買加|🇯🇲|(^|[^A-Za-z])(JM|JAM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/jm.png'
+    'emoji': '🇯🇲'
+    'order': 208
+  'ht':
+    'name': '海地'
+    'abbr': 'HT'
+    'alpha3': 'HTI'
+    'regexp': '(?i)(Haiti|Republic[ _-]*of[ _-]*Haiti|海地|🇭🇹|(^|[^A-Za-z])(HT|HTI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ht.png'
+    'emoji': '🇭🇹'
+    'order': 209
+  'do':
+    'name': '多米尼加共和国'
+    'abbr': 'DO'
+    'alpha3': 'DOM'
+    'regexp': '(?i)(Dominican[ _-]*Republic|多米尼加共和国|多明尼加共和國|🇩🇴|(^|[^A-Za-z])(DO|DOM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/do.png'
+    'emoji': '🇩🇴'
+    'order': 210
+  'vg':
+    'name': '英属维尔京群岛'
+    'abbr': 'VG'
+    'alpha3': 'VGB'
+    'regexp': '(?i)(Virgin[ _-]*Islands,[ _-]*British|British[ _-]*Virgin[ _-]*Islands|英属维尔京群岛|英屬維京群島|🇻🇬|(^|[^A-Za-z])(VG|VGB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/vg.png'
+    'emoji': '🇻🇬'
+    'order': 211
+  # 'ai':
+  #   'name': '安圭拉'
+  #   'abbr': 'AI'
+  #   'alpha3': 'AIA'
+  #   'regexp': '(?i)(Anguilla|安圭拉|安奎拉|🇦🇮|(^|[^A-Za-z])(AIA|AI)($|[^A-Za-z]))'
+  #   'icon': 'https://flagcdn.com/w80/ai.png'
+  #   'emoji': '🇦🇮'
+  #   'order': 212
+  'vi':
+    'name': '美属维尔京群岛'
+    'abbr': 'VI'
+    'alpha3': 'VIR'
+    'regexp': '(?i)(Virgin[ _-]*Islands,[ _-]*U\.S\.|Virgin[ _-]*Islands[ _-]*of[ _-]*the[ _-]*United[ _-]*States|U\.S\.[ _-]*Virgin[ _-]*Islands|美属维尔京群岛|美屬維京群島|🇻🇮|(^|[^A-Za-z])(VI|VIR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/vi.png'
+    'emoji': '🇻🇮'
+    'order': 213
+  'pr':
+    'name': '波多黎各'
+    'abbr': 'PR'
+    'alpha3': 'PRI'
+    'regexp': '(?i)(Puerto[ _-]*Rico|波多黎各|🇵🇷|(^|[^A-Za-z])(PR|PRI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pr.png'
+    'emoji': '🇵🇷'
+    'order': 214
+  'mf':
+    'name': '法属圣马丁'
+    'abbr': 'MF'
+    'alpha3': 'MAF'
+    'regexp': '(?i)(Saint[ _-]*Martin[ _-]*\(French[ _-]*part\)|St\.[ _-]*Martin|法属圣马丁|法屬聖馬丁|🇲🇫|(^|[^A-Za-z])(MF|MAF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mf.png'
+    'emoji': '🇲🇫'
+    'order': 215
+  'sx':
+    'name': '荷属圣马丁'
+    'abbr': 'SX'
+    'alpha3': 'SXM'
+    'regexp': '(?i)(Sint[ _-]*Maarten[ _-]*\(Dutch[ _-]*part\)|Sint[ _-]*Maarten|荷属圣马丁|荷屬聖馬丁|🇸🇽|(^|[^A-Za-z])(SX|SXM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sx.png'
+    'emoji': '🇸🇽'
+    'order': 216
+  'bl':
+    'name': '圣巴泰勒米'
+    'abbr': 'BL'
+    'alpha3': 'BLM'
+    'regexp': '(?i)(Saint[ _-]*Barthélemy|St\.[ _-]*Barthélemy|圣巴泰勒米|聖巴瑟米|🇧🇱|(^|[^A-Za-z])(BL|BLM)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bl.png'
+    'emoji': '🇧🇱'
+    'order': 217
+  'kn':
+    'name': '圣基茨和尼维斯'
+    'abbr': 'KN'
+    'alpha3': 'KNA'
+    'regexp': '(?i)(Saint[ _-]*Kitts[ _-]*and[ _-]*Nevis|St\.[ _-]*Kitts[ _-]*&[ _-]*Nevis|圣基茨和尼维斯|聖克里斯多福及尼維斯|🇰🇳|(^|[^A-Za-z])(KN|KNA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/kn.png'
+    'emoji': '🇰🇳'
+    'order': 218
+  'ag':
+    'name': '安提瓜和巴布达'
+    'abbr': 'AG'
+    'alpha3': 'ATG'
+    'regexp': '(?i)(Antigua[ _-]*and[ _-]*Barbuda|Antigua[ _-]*&[ _-]*Barbuda|安提瓜和巴布达|安地卡及巴布達|🇦🇬|(^|[^A-Za-z])(AG|ATG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ag.png'
+    'emoji': '🇦🇬'
+    'order': 219
+  'ni':
+    'name': '尼加拉瓜'
+    'abbr': 'NI'
+    'alpha3': 'NIC'
+    'regexp': '(?i)(Nicaragua|Republic[ _-]*of[ _-]*Nicaragua|尼加拉瓜|🇳🇮|(^|[^A-Za-z])(NI|NIC)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ni.png'
+    'emoji': '🇳🇮'
+    'order': 220
+  'ms':
+    'name': '蒙特塞拉特'
+    'abbr': 'MS'
+    'alpha3': 'MSR'
+    'regexp': '(?i)(Montserrat|蒙特塞拉特|蒙哲臘|🇲🇸|(^|[^A-Za-z])(MS|MSR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ms.png'
+    'emoji': '🇲🇸'
+    'order': 221
+  'gp':
+    'name': '瓜德罗普'
+    'abbr': 'GP'
+    'alpha3': 'GLP'
+    'regexp': '(?i)(Guadeloupe|瓜德罗普|瓜地洛普|🇬🇵|(^|[^A-Za-z])(GP|GLP)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gp.png'
+    'emoji': '🇬🇵'
+    'order': 222
+  'dm':
+    'name': '多米尼克'
+    'abbr': 'DM'
+    'alpha3': 'DMA'
+    'regexp': '(?i)(Dominica|Commonwealth[ _-]*of[ _-]*Dominica|多米尼克|🇩🇲|(^|[^A-Za-z])(DM|DMA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/dm.png'
+    'emoji': '🇩🇲'
+    'order': 223
+  'mq':
+    'name': '马提尼克'
+    'abbr': 'MQ'
+    'alpha3': 'MTQ'
+    'regexp': '(?i)(Martinique|马提尼克|馬丁尼克|🇲🇶|(^|[^A-Za-z])(MQ|MTQ)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/mq.png'
+    'emoji': '🇲🇶'
+    'order': 224
+  'gs':
+    'name': '南乔治亚和南桑威奇群岛'
+    'abbr': 'GS'
+    'alpha3': 'SGS'
+    'regexp': '(?i)(South[ _-]*Georgia[ _-]*and[ _-]*the[ _-]*South[ _-]*Sandwich[ _-]*Islands|South[ _-]*Georgia[ _-]*&[ _-]*South[ _-]*Sandwich[ _-]*Islands|南乔治亚和南桑威奇群岛|南喬治亞與南三明治群島|🇬🇸|(^|[^A-Za-z])(GS|SGS)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gs.png'
+    'emoji': '🇬🇸'
+    'order': 225
+  'lc':
+    'name': '圣卢西亚'
+    'abbr': 'LC'
+    'alpha3': 'LCA'
+    'regexp': '(?i)(Saint[ _-]*Lucia|St\.[ _-]*Lucia|圣卢西亚|聖露西亞|🇱🇨|(^|[^A-Za-z])(LC|LCA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/lc.png'
+    'emoji': '🇱🇨'
+    'order': 226
+  'cr':
+    'name': '哥斯达黎加'
+    'abbr': 'CR'
+    'alpha3': 'CRI'
+    'regexp': '(?i)(Costa[ _-]*Rica|Republic[ _-]*of[ _-]*Costa[ _-]*Rica|哥斯达黎加|哥斯大黎加|🇨🇷|(^|[^A-Za-z])(CR|CRI)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cr.png'
+    'emoji': '🇨🇷'
+    'order': 227
+  'bb':
+    'name': '巴巴多斯'
+    'abbr': 'BB'
+    'alpha3': 'BRB'
+    'regexp': '(?i)(Barbados|巴巴多斯|巴貝多|🇧🇧|(^|[^A-Za-z])(BB|BRB)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bb.png'
+    'emoji': '🇧🇧'
+    'order': 228
+  'vc':
+    'name': '圣文森特和格林纳丁斯'
+    'abbr': 'VC'
+    'alpha3': 'VCT'
+    'regexp': '(?i)(Saint[ _-]*Vincent[ _-]*and[ _-]*the[ _-]*Grenadines|St\.[ _-]*Vincent[ _-]*&[ _-]*Grenadines|圣文森特和格林纳丁斯|聖文森及格瑞那丁|🇻🇨|(^|[^A-Za-z])(VC|VCT)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/vc.png'
+    'emoji': '🇻🇨'
+    'order': 229
+  'aw':
+    'name': '阿鲁巴'
+    'abbr': 'AW'
+    'alpha3': 'ABW'
+    'regexp': '(?i)(Aruba|阿鲁巴|荷屬阿魯巴|🇦🇼|(^|[^A-Za-z])(AW|ABW)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/aw.png'
+    'emoji': '🇦🇼'
+    'order': 230
+  'gd':
+    'name': '格林纳达'
+    'abbr': 'GD'
+    'alpha3': 'GRD'
+    'regexp': '(?i)(Grenada|格林纳达|格瑞那達|🇬🇩|(^|[^A-Za-z])(GD|GRD)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gd.png'
+    'emoji': '🇬🇩'
+    'order': 231
+  'cw':
+    'name': '库拉索'
+    'abbr': 'CW'
+    'alpha3': 'CUW'
+    'regexp': '(?i)(Curaçao|库拉索|庫拉索|🇨🇼|(^|[^A-Za-z])(CW|CUW)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cw.png'
+    'emoji': '🇨🇼'
+    'order': 232
+  'bq':
+    'name': '荷属加勒比区'
+    'abbr': 'BQ'
+    'alpha3': 'BES'
+    'regexp': '(?i)(Bonaire,[ _-]*Sint[ _-]*Eustatius[ _-]*and[ _-]*Saba|Caribbean[ _-]*Netherlands|荷属加勒比区|荷蘭加勒比區|🇧🇶|(^|[^A-Za-z])(BQ|BES)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bq.png'
+    'emoji': '🇧🇶'
+    'order': 233
+  'pa':
+    'name': '巴拿马'
+    'abbr': 'PA'
+    'alpha3': 'PAN'
+    'regexp': '(?i)(Panama|Republic[ _-]*of[ _-]*Panama|巴拿马|巴拿馬|🇵🇦|(^|[^A-Za-z])(PA|PAN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pa.png'
+    'emoji': '🇵🇦'
+    'order': 234
+  'tt':
+    'name': '特立尼达和多巴哥'
+    'abbr': 'TT'
+    'alpha3': 'TTO'
+    'regexp': '(?i)(Trinidad[ _-]*and[ _-]*Tobago|Republic[ _-]*of[ _-]*Trinidad[ _-]*and[ _-]*Tobago|Trinidad[ _-]*&[ _-]*Tobago|特立尼达和多巴哥|千里達及托巴哥|🇹🇹|(^|[^A-Za-z])(TT|TTO)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/tt.png'
+    'emoji': '🇹🇹'
+    'order': 235
+  've':
+    'name': '委内瑞拉'
+    'abbr': 'VE'
+    'alpha3': 'VEN'
+    'regexp': '(?i)(Venezuela,[ _-]*Bolivarian[ _-]*Republic[ _-]*of|Bolivarian[ _-]*Republic[ _-]*of[ _-]*Venezuela|Venezuela|委内瑞拉|委內瑞拉|🇻🇪|(^|[^A-Za-z])(VE|VEN)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ve.png'
+    'emoji': '🇻🇪'
+    'order': 236
+  'gf':
+    'name': '法属圭亚那'
+    'abbr': 'GF'
+    'alpha3': 'GUF'
+    'regexp': '(?i)(French[ _-]*Guiana|法属圭亚那|法屬圭亞那|🇬🇫|(^|[^A-Za-z])(GF|GUF)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gf.png'
+    'emoji': '🇬🇫'
+    'order': 237
+  'gy':
+    'name': '圭亚那'
+    'abbr': 'GY'
+    'alpha3': 'GUY'
+    'regexp': '(?i)(Guyana|Republic[ _-]*of[ _-]*Guyana|圭亚那|蓋亞那|🇬🇾|(^|[^A-Za-z])(GY|GUY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/gy.png'
+    'emoji': '🇬🇾'
+    'order': 238
+  'sr':
+    'name': '苏里南'
+    'abbr': 'SR'
+    'alpha3': 'SUR'
+    'regexp': '(?i)(Suriname|Republic[ _-]*of[ _-]*Suriname|苏里南|蘇利南|🇸🇷|(^|[^A-Za-z])(SR|SUR)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/sr.png'
+    'emoji': '🇸🇷'
+    'order': 239
+  'fk':
+    'name': '福克兰群岛'
+    'abbr': 'FK'
+    'alpha3': 'FLK'
+    'regexp': '(?i)(Falkland[ _-]*Islands[ _-]*\(Malvinas\)|Falkland[ _-]*Islands|福克兰群岛|福克蘭群島|🇫🇰|(^|[^A-Za-z])(FK|FLK)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/fk.png'
+    'emoji': '🇫🇰'
+    'order': 240
+  'co':
+    'name': '哥伦比亚'
+    'abbr': 'CO'
+    'alpha3': 'COL'
+    'regexp': '(?i)(Colombia|Republic[ _-]*of[ _-]*Colombia|哥伦比亚|哥倫比亞|🇨🇴|(^|[^A-Za-z])(CO|COL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/co.png'
+    'emoji': '🇨🇴'
+    'order': 241
+  'ec':
+    'name': '厄瓜多尔'
+    'abbr': 'EC'
+    'alpha3': 'ECU'
+    'regexp': '(?i)(Ecuador|Republic[ _-]*of[ _-]*Ecuador|厄瓜多尔|厄瓜多|🇪🇨|(^|[^A-Za-z])(EC|ECU)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ec.png'
+    'emoji': '🇪🇨'
+    'order': 242
+  'br':
+    'name': '巴西'
+    'abbr': 'BR'
+    'alpha3': 'BRA'
+    'regexp': '(?i)(Brazil|Federative[ _-]*Republic[ _-]*of[ _-]*Brazil|巴西|🇧🇷|(^|[^A-Za-z])(BR|BRA)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/br.png'
+    'emoji': '🇧🇷'
+    'order': 243
+  'pe':
+    'name': '秘鲁'
+    'abbr': 'PE'
+    'alpha3': 'PER'
+    'regexp': '(?i)(Peru|Republic[ _-]*of[ _-]*Peru|秘鲁|秘魯|🇵🇪|(^|[^A-Za-z])(PE|PER)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/pe.png'
+    'emoji': '🇵🇪'
+    'order': 244
+  'uy':
+    'name': '乌拉圭'
+    'abbr': 'UY'
+    'alpha3': 'URY'
+    'regexp': '(?i)(Uruguay|Eastern[ _-]*Republic[ _-]*of[ _-]*Uruguay|乌拉圭|烏拉圭|🇺🇾|(^|[^A-Za-z])(UY|URY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/uy.png'
+    'emoji': '🇺🇾'
+    'order': 245
+  'ar':
+    'name': '阿根廷'
+    'abbr': 'AR'
+    'alpha3': 'ARG'
+    'regexp': '(?i)(Argentina|Argentine[ _-]*Republic|阿根廷|🇦🇷|(^|[^A-Za-z])(AR|ARG)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/ar.png'
+    'emoji': '🇦🇷'
+    'order': 246
+  'py':
+    'name': '巴拉圭'
+    'abbr': 'PY'
+    'alpha3': 'PRY'
+    'regexp': '(?i)(Paraguay|Republic[ _-]*of[ _-]*Paraguay|巴拉圭|🇵🇾|(^|[^A-Za-z])(PY|PRY)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/py.png'
+    'emoji': '🇵🇾'
+    'order': 247
+  'cl':
+    'name': '智利'
+    'abbr': 'CL'
+    'alpha3': 'CHL'
+    'regexp': '(?i)(Chile|Republic[ _-]*of[ _-]*Chile|智利|🇨🇱|(^|[^A-Za-z])(CL|CHL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/cl.png'
+    'emoji': '🇨🇱'
+    'order': 248
+  'bo':
+    'name': '玻利维亚'
+    'abbr': 'BO'
+    'alpha3': 'BOL'
+    'regexp': '(?i)(Bolivia,[ _-]*Plurinational[ _-]*State[ _-]*of|Plurinational[ _-]*State[ _-]*of[ _-]*Bolivia|Bolivia|玻利维亚|玻利維亞|🇧🇴|(^|[^A-Za-z])(BO|BOL)($|[^A-Za-z]))'
+    'icon': 'https://flagcdn.com/w80/bo.png'
+    'emoji': '🇧🇴'
+    'order': 249

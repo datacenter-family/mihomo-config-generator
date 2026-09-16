@@ -1,24 +1,44 @@
-# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
-
 proxy-groups:
-  - name: "🎬 [STREAM]流媒体服务"
-    type: fallback
-    interval: 5
+  - name: "🎬 STREAM · 流媒体服务"
+    type: select
     proxies:
-      - __[STREAM][HI]高质量线路
-      - __[STREAM][STD]标准线路
-      - __[BACKUP][GLOBAL]全局备用线路
+      - "· STREAM · AUTO · 自动"
+      - "· STREAM · MANUAL · 手动"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-
-  - name: __[STREAM][HI]高质量线路
-    type: url-test
-    filter: '(?i)(流媒体|流媒體|串流|Streaming|Stream|Netflix|Disney\+?|DisneyPlus|HBO|\bMax\b|YouTube|YouTube[ _-]*Premium|Prime[ _-]*Video|Amazon[ _-]*Prime|Hulu|DAZN|Abema|Bahamut|動畫瘋|动画疯|解锁|解鎖|Unlock|Unlocked|8K|4K|2K|UHD|Telegram|\bTG\b|Twitter|\bX\b|Threads|Instagram|Facebook|Reddit|Tumblr|Snap|WhatsApp|Discord|Clubhouse|TruthSocial)'
-
-  - name: __[STREAM][STD]标准线路
-    type: url-test
-    filter: '(?i)(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)'
+  - name: "· STREAM · AUTO · 自动"
+    type: fallback
+    hidden: true
+    interval: 5
+    proxies: []
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+    x-dynamic-proxies:
+      flatten: true
+      dimensions:
+        - matcher: qualities
+          as: quality
+          include: [high, standard, low]
+          overrides:
+            high:
+              filter-append: '(?i)(流媒体|流媒體|串流|Streaming|Stream|Netflix|Disney\+?|DisneyPlus|HBO|\bMax\b|YouTube|YouTube[ _-]*Premium|Prime[ _-]*Video|Amazon[ _-]*Prime|Hulu|DAZN|Abema|Bahamut|動畫瘋|动画疯|解锁|解鎖|Unlock|Unlocked|8K|4K|2K|UHD|Telegram|\bTG\b|Twitter|\bX\b|Threads|Instagram|Facebook|Reddit|Tumblr|Snap|WhatsApp|Discord|Clubhouse|TruthSocial)'
+          name-template: "· STREAM · {quality_abbr} · {quality_name}线路"
+          generated-group:
+            type: fallback
+            hidden: true
+            include-all: false
+            include-all-providers: false
+            include-all-proxies: false
+        - matcher: regions
+          as: region
+          name-template: "· STREAM · {quality_abbr} · {region_abbr} · {region_name}"
+          generated-group:
+            type: url-test
+            hidden: true
+  - name: "· STREAM · MANUAL · 手动"
+    type: select
 
 rule-providers:
   youtube_domain:
@@ -882,89 +902,89 @@ rule-providers:
     format: yaml
 
 rules:
-  - 'RULE-SET,youtube_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,youtube_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,abematv_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,abematv_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,amazonprimevideo_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,amazonprimevideo_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,anime_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,anime_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,appletv_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,appletv_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,clubhouse_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,clubhouse_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,discord_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,discord_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,discoveryplus_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,discoveryplus_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,disney_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,disney_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,disneyplus_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,disneyplus_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,disqus_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,disqus_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,emby_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,emby_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,facebook_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,facebook_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hbo_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hbo_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hboasia_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hboasia_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hbohk_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hbohk_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hbousa_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hbousa_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hulu_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hulu_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hulujapan_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,hulujapan_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,huluusa_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,huluusa_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,imdb_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,imdb_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,imgur_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,imgur_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,instagram_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,instagram_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,jellyfin_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,jellyfin_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,netflix_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,netflix_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,niconico_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,niconico_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,reddit_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,reddit_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,snap_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,snap_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegram_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegram_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegramnl_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegramnl_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegramsg_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegramsg_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegramus_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,telegramus_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,threads_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,threads_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,tmdb_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,tmdb_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,truthsocial_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,truthsocial_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,tumblr_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,tumblr_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,twitter_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,twitter_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,vidoltv_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,vidoltv_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,viki_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,viki_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,vimeo_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,vimeo_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,whatsapp_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,whatsapp_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,youtubemusic_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,youtubemusic_classical,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,yyets_domain,🎬 [STREAM]流媒体服务'
-  - 'RULE-SET,yyets_classical,🎬 [STREAM]流媒体服务'
+  - 'RULE-SET,youtube_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,youtube_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,abematv_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,abematv_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,amazonprimevideo_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,amazonprimevideo_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,anime_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,anime_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,appletv_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,appletv_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,clubhouse_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,clubhouse_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,discord_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,discord_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,discoveryplus_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,discoveryplus_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,disney_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,disney_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,disneyplus_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,disneyplus_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,disqus_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,disqus_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,emby_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,emby_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,facebook_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,facebook_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hbo_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hbo_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hboasia_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hboasia_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hbohk_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hbohk_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hbousa_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hbousa_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hulu_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hulu_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hulujapan_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,hulujapan_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,huluusa_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,huluusa_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,imdb_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,imdb_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,imgur_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,imgur_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,instagram_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,instagram_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,jellyfin_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,jellyfin_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,netflix_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,netflix_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,niconico_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,niconico_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,reddit_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,reddit_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,snap_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,snap_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegram_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegram_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegramnl_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegramnl_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegramsg_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegramsg_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegramus_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,telegramus_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,threads_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,threads_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,tmdb_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,tmdb_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,truthsocial_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,truthsocial_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,tumblr_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,tumblr_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,twitter_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,twitter_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,vidoltv_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,vidoltv_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,viki_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,viki_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,vimeo_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,vimeo_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,whatsapp_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,whatsapp_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,youtubemusic_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,youtubemusic_classical,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,yyets_domain,🎬 STREAM · 流媒体服务'
+  - 'RULE-SET,yyets_classical,🎬 STREAM · 流媒体服务'

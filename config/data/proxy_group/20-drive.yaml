@@ -1,24 +1,42 @@
-# 由 scripts/migrate_to_data.py 生成（参考 00-ai.yaml 格式），后续手工维护。
-
 proxy-groups:
-  - name: "☁️ [DRIVE]网盘服务"
-    type: fallback
-    interval: 5
+  - name: "☁️ DRIVE · 网盘服务"
+    type: select
     proxies:
-      - __[DRIVE][HI]高质量线路
-      - __[DRIVE][STD]标准线路
-      - __[BACKUP][GLOBAL]全局备用线路
+      - "· DRIVE · AUTO · 自动"
+      - "· DRIVE · MANUAL · 手动"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
+  - name: "· DRIVE · AUTO · 自动"
+    type: fallback
+    hidden: true
+    interval: 5
+    proxies: []
+    include-all: false
+    include-all-providers: false
+    include-all-proxies: false
+    x-dynamic-proxies:
+      flatten: true
+      dimensions:
+        - matcher: qualities
+          as: quality
+          include: [high, standard, low]
+          name-template: "· DRIVE · {quality_abbr} · {quality_name}线路"
+          generated-group:
+            type: fallback
+            hidden: true
+            include-all: false
+            include-all-providers: false
+            include-all-proxies: false
+        - matcher: regions
+          as: region
+          name-template: "· DRIVE · {quality_abbr} · {region_abbr} · {region_name}"
+          generated-group:
+            type: url-test
+            hidden: true
+  - name: "· DRIVE · MANUAL · 手动"
+    type: select
 
-  - name: __[DRIVE][HI]高质量线路
-    type: url-test
-    filter: '(?i)((Google[ _-]*Drive|One[ _-]*Drive|OneDrive|Dropbox|MEGA|pCloud|Proton[ _-]*Drive|Box[ _-]*Drive).*(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)|(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP).*(Google[ _-]*Drive|One[ _-]*Drive|OneDrive|Dropbox|MEGA|pCloud|Proton[ _-]*Drive|Box[ _-]*Drive))'
-
-  - name: __[DRIVE][STD]标准线路
-    type: url-test
-    filter: '(?i)(IEPL|IPLC|CN2[ _-]*GIA|\bGIA\b|(CU[ _-]*)?9929|AS9929|CMIN2|CMI[ _-]*Premium|Premium[ _-]*CMI|专线|專線|专用|專用|直连|直連|Direct|Dedicated|高速|High[ _-]*Speed|高速率|精品|Premium|Elite|\bVIP\b|优化|優化|Optimized|纯净|純淨|干净|乾淨|清洁|清潔|原生|原生[ _-]*IP|Native|Native[ _-]*IP|Clean|Clean[ _-]*IP|住宅|住宅[ _-]*IP|住家|住家[ _-]*IP|家宽|家寬|家庭宽带|家庭寬頻|家庭IP|Residential|Residential[ _-]*IP|Home[ _-]*Broadband|Home[ _-]*IP|ISP[ _-]*(住宅|家宽|家寬|IP)|双ISP|雙ISP)'
 
 rule-providers:
   dmm_domain:
@@ -202,21 +220,21 @@ rule-providers:
     format: yaml
 
 rules:
-  - 'RULE-SET,dmm_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,dmm_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,dropbox_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,dropbox_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,ehgallery_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,ehgallery_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,googledrive_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,googledrive_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,japonx_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,japonx_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,mega_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,mega_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,pikpak_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,pikpak_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,porn_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,porn_classical,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,pornhub_domain,☁️ [DRIVE]网盘服务'
-  - 'RULE-SET,pornhub_classical,☁️ [DRIVE]网盘服务'
+  - 'RULE-SET,dmm_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,dmm_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,dropbox_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,dropbox_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,ehgallery_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,ehgallery_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,googledrive_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,googledrive_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,japonx_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,japonx_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,mega_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,mega_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,pikpak_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,pikpak_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,porn_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,porn_classical,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,pornhub_domain,☁️ DRIVE · 网盘服务'
+  - 'RULE-SET,pornhub_classical,☁️ DRIVE · 网盘服务'

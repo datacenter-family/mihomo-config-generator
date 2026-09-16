@@ -1,4 +1,12 @@
 proxy-groups:
+  - name: GLOBAL
+    type: select
+    proxies:
+      - DIRECT
+      - REJECT
+    include-all: false
+    include-all-proxies: false
+    include-all-providers: true
   - name: "🧾 订阅信息"
     type: select
     filter: '(?i)(套餐|剩余|剩餘|流量|用量|已用|可用|余额|餘額|到期|过期|過期|有效期|有效期限|订阅|訂閱|续费|續費|重置|重設|更新订阅|更新訂閱|自动续费|自動續費|流量包|流量套餐|流量计划|流量計劃|流量使用|\\b(expire|expired|expiration|expiry|traffic|quota|usage|used|remaining|remain|balance|valid|validity|subscription|subscribe|renew|renewal|reset|bandwidth|left)\\b|\\bdata\\s*(plan|package|usage|quota|left|remaining)\\b|\\bauto\\s*renew(al)?\\b|\\b\\d+(\\.\\d+)?\\s*(KB|MB|GB|TB)\\s*(left|remaining|used|quota)\\b)'
@@ -9,8 +17,3 @@ proxy-groups:
     timeout: 2000
     tolerance: 30
     hidden: true
-  - name: "__[BACKUP][GLOBAL]全局备用线路"
-    type: url-test
-  - name: "__[BACKUP][US]美国备用线路"
-    type: url-test
-    filter: '(?i)(美国|美國|United[ _-]*States|UnitedStates|\bUS\b|\bUSA\b|America|🇺🇸|Los[ _-]*Angeles|San[ _-]*Jose|San[ _-]*Francisco|Seattle|New[ _-]*York|Chicago|Dallas|Washington|Virginia|Phoenix|Las[ _-]*Vegas)'

@@ -38,7 +38,7 @@ user_agents: [clash-verge/v2.0.0, mihomo/1.19.18, ClashforWindows/0.20.39]
 id: ai
 enabled: true                      # 替代 .disabled 目录后缀
 groups:
-  - name: "🤖 [AI]人工智能服务"    # 组名即数据，主组排第一（规则默认目标）
+  - name: "🤖 AI · 人工智能"    # 组名即数据，主组排第一（规则默认目标）
     type: fallback
     proxies: ["__[AI][HI]高质量线路", ...]
   - name: "__[AI][HI]高质量线路"
