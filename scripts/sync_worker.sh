@@ -1,5 +1,5 @@
 #!/bin/sh
-# 同步 core/ 与 output/*.yaml 到 worker 目录（wrangler 部署所需）
+# 同步 core/ 与 output/*.yaml（含 .anchor.yaml）到 worker 目录
 set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)

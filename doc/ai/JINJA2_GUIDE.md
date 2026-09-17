@@ -77,6 +77,6 @@
 
 - config/data/ 下的 yaml 是**数据**：改内容直接生效，不要写 `{{ }}`。
 - config/template/clash_config.yaml.j2 是**唯一模板**：静态骨架 + 五个循环（proxy-providers / proxy-groups / rule-providers / sub-rules / rules），所有默认值都在它里面。
-- 渲染顺序：settings.yaml 声明数据位置 → loader 合并数据 → provider 检查与动态组编译各执行一次 → 各平台分别覆盖、渲染模板 → 写出 output/<platform>.yaml。
+- 渲染顺序：settings.yaml 声明数据位置 → loader 合并数据 → provider 检查与动态组编译各执行一次 → 各平台分别覆盖、渲染模板 → 从原始版生成并校验锚点版 → 写出 `output/<platform>.yaml` 和 `output/<platform>.anchor.yaml`。`traffic.json` 单独记录流量快照。
 
 参考：[ARCHITECTURE.md](ARCHITECTURE.md)（设计原则与决策）、[BUSINESS_EXAMPLE.md](BUSINESS_EXAMPLE.md)（业务数据文件规范）。

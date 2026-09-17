@@ -33,7 +33,8 @@ data_merge:
   list: [proxy-groups, rules]
   map: [rule-providers, proxy-providers]
 
-# 生成产物目录：output/<平台名>.yaml + traffic.json（已 gitignore，不提交）
+# 生成产物目录：每平台原始版 <平台名>.yaml、锚点版 <平台名>.anchor.yaml，另有 traffic.json
+# 整个 output/ 已 gitignore，不提交；部署时两种 YAML 都会同步为 Worker 静态资源。
 output: output
 
 # 订阅检查的 UA 依次尝试列表（部分面板只对认识的客户端 UA 返回流量头，拿不到就不报流量）。

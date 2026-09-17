@@ -5,7 +5,9 @@
 """
 
 import argparse
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -13,6 +15,7 @@ import yaml
 from aggregator import validate_output
 from context import build_context, prepare_runtime, probe_provider_results
 from loader import LoadError, load_data, load_settings, project_root, set_settings_path, template_env
+from yaml_anchors import compact_group_regexes
 
 __version__ = "0.2.0"
 
@@ -32,21 +35,36 @@ def _generate_one(
     template = env.get_template(settings["template"])
     rendered = template.render(settings=context["settings"])
 
+    # 默认文件保留原文；锚点版仅改变 YAML 表示法。
+    original = context["traffic_comment"] + "\n" + rendered
+    compacted = compact_group_regexes(original)
+    try:
+        original_doc = yaml.safe_load(original)
+        compacted_doc = yaml.safe_load(compacted)
+        if original_doc != compacted_doc:
+            raise LoadError(f"{platform}: 正则锚点优化改变了 YAML 内容")
+    except yaml.YAMLError as exc:
+        raise LoadError(f"{platform}: 输出 YAML 解析失败: {exc}") from exc
+    errors = validate_output(original_doc, f"{platform}.yaml") if original_doc is not None else ["输出为空"]
+    if errors:
+        raise LoadError(f"{platform}: 输出校验失败: {'; '.join(errors)}")
+
     output_dir.mkdir(parents=True, exist_ok=True)
     out_path = output_dir / f"{platform}.yaml"
-    # 流量信息注释块写在 YAML 头部
-    out_path.write_text(context["traffic_comment"] + "\n" + rendered)
+    anchor_path = output_dir / f"{platform}.anchor.yaml"
+    for path, content in ((out_path, original), (anchor_path, compacted)):
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output_dir, prefix=f".{path.stem}.", suffix=".tmp", delete=False) as temp:
+            temp.write(content)
+            temp_path = Path(temp.name)
+        try:
+            os.replace(temp_path, path)
+        finally:
+            temp_path.unlink(missing_ok=True)
     # 流量快照写入 traffic.json（随静态资源部署，worker 兜底数据）
     if context.get("traffic_snapshot"):
         (output_dir / "traffic.json").write_text(context["traffic_snapshot"])
 
-    errors = _validate_file(out_path)
-    if errors:
-        print(f"  {platform}: 生成成功但校验发现 {len(errors)} 个问题", file=sys.stderr)
-        for e in errors:
-            print(f"    - {e}", file=sys.stderr)
-    else:
-        print(f"  {platform}: OK -> {out_path}")
+    print(f"  {platform}: OK -> {out_path} + {anchor_path}")
     return out_path
 
 

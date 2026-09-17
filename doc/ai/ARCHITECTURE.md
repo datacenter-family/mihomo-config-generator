@@ -8,7 +8,7 @@
 |---|---|---|
 | 1. Go YAML 合并器 | yaml.Node 节点级合并（anchor 展开、`${}` 占位符、concat/merge-map） | 655 行合并逻辑、注释保留对抗 YAML 格式 |
 | 2. Jinja2 多模板 | 组/规则/机场逐文件渲染 + sections 预渲染 + 锚点 | 文件多、管线长、`${}` 替换与锚点互相纠缠 |
-| 3. 单模板 + 纯数据（当前） | 一个模板循环渲染数据文件；锚点/替换/sections 全部退役 | — |
+| 3. 单模板 + 纯数据（当前） | 一个模板循环渲染数据文件；输入锚点/替换/sections 退役，输出锚点由生成器自动创建 | — |
 
 ## 最终架构
 
@@ -31,7 +31,7 @@ core/                       generator 与 worker 共享
 根目录模块 = generator       main/loader/aggregator/context/provider_check
 dynamic_groups.py            matcher 分类 + 质量→地区动态组树编译
 cloudflare/worker/           Python Worker（入口类 + 静态资源）
-output/                     <platform>.yaml + traffic.json（不提交）
+output/                     <platform>.yaml + <platform>.anchor.yaml + traffic.json（不提交）
 ```
 
 ## 设计原则
@@ -45,6 +45,9 @@ output/                     <platform>.yaml + traffic.json（不提交）
 7. **流量双链路**：配置头部人类可读注释 + traffic.json 机器快照（含 summary 合并汇总），worker 实时优先、快照兜底。
 8. **生成期动态组树**：订阅探测同时提取节点名；matcher 先按质量有序分类，再按地区分类；业务文件只声明维度顺序、命名和生成组原型。空组合不输出，扩展字段不进入最终配置。
 9. **一次准备、多平台复用**：一次 `generate` 只探测一次全部 provider、只编译一次动态组树；五个平台复用同一份 runtime，各自只应用平台覆盖并渲染。
+10. **双版本锚点输出**：渲染后保留原始 `<platform>.yaml`；`compact_group_regexes` 单遍扫描组正则并创建 `<platform>.anchor.yaml`（首次遇到 ≥80 字符的值就定义 `&mihomo_regex_N`，后续相同值用别名）；解析前后对拍不一致即中止生成。Worker 默认返回原版，`?anchors=1` 返回锚点版。
+
+锚点算法只在最终渲染文本的 `proxy-groups:` 段扫描四空格缩进的 `filter` 和 `exclude-filter`。首次遇到长度至少 80 字符的标量，保留原值并加 `&mihomo_regex_N`；再次遇到完全相同的文本时替换为 `*mihomo_regex_N`。没有后续引用的锚点也保留。处理组字段时只遍历一遍；开始前仅扫描已有锚点编号以避免命名冲突。订阅、规则、短值和原有锚点字段保持原样。生成器解析并比较两版完整 YAML，再验证组和规则引用；不一致或无效时，不写入该平台的任一版本。
 
 ## 动态 matcher 与业务组树
 
@@ -95,6 +98,8 @@ matchers:
 | provider 分发 | 全静态（assets 随部署） | 无第三方依赖；gist/KV 方案评估后放弃 |
 | worker 语言 | Python（入口类风格） | 与 generator 共享 core；`workers` SDK 避 FFI 坑 |
 | 流量兜底 | traffic.json 快照 | 面板封 CF IP 时保持流量数据可用 |
+| 输出体积优化 | YAML 锚点自动去重（渲染后文本级），保留原版 | 动态地区组重复展开正则使配置约 1.27 MB、下载变慢；单遍锚点版约 496 KB。gzip 依赖客户端解压，age 是加密不是压缩；锚点解析后仍是原字符串，但具体客户端导入流程仍需验证 |
+| 传输压缩 | CF Compression Rule（Media Type=text → Brotli/Gzip） | 锚点只把传输降到 407 KB（-48%）；规则使线上响应 496 KB → 27.6 KB（-94%）。协商式压缩，不支持解压的客户端自动拿原文。text/yaml 不在 CF 默认压缩列表（官方 CSV 示例证明规则可压缩列表外类型）；规则语言无 `http.response.content_type` 字段，用 `media_type`；Rulesets API 写操作需 API Token（OAuth 报 10405） |
 | 部署触发 | push master 相关路径 / 手动 / 每天 6:00 北京时间 | 每次配置更新 = 一次原子部署 |
 
 ## 渲染管线（一次 generate）
@@ -108,7 +113,10 @@ load_settings（settings.yaml）
       → compile_dynamic_groups（质量→地区，按 flatten 填充 AUTO 引用）
   → 对每个平台：build_context（复用 runtime → 平台覆盖/去 Emoji）
       → 模板渲染（clash_config.yaml.j2，上下文 = settings）
-  → output/<platform>.yaml + traffic.json
+      → 锚点版压缩（compact_group_regexes，文本级去重）
+      → 两版解析对拍（YAML 解析结果必须一致，否则中止）
+      → 内存校验 → 原版和锚点版分别临时文件原子替换
+  → output/<platform>.yaml + output/<platform>.anchor.yaml + traffic.json
   → validate（结构校验 fail-fast）
 ```
 

@@ -4,12 +4,13 @@
 本 Worker 按路径从静态资源读取并返回，附加订阅流量信息头。
 
 路由：
-  GET  /<platform>           返回该平台的 Clash 配置（YAML），附加 Subscription-Userinfo 头
+  GET  /<platform>           返回原始 Clash 配置（YAML），附加 Subscription-Userinfo 头
+  GET  /<platform>?anchors=1 返回 YAML 锚点版配置
   GET  /                     DEFAULT_PLATFORM 的配置；未设置时返回使用说明
   GET  /<platform>?debug=1   调试信息（订阅流量详情、剩余流量总和等）
 
 配置来源：ASSETS 静态资源绑定（assets/ 目录随 worker 部署），
-平台配置即 /<platform>.yaml。
+原始配置为 /<platform>.yaml，锚点版为 /<platform>.anchor.yaml。
 
 订阅流量头：优先 SUBSCRIPTION_SOURCES（可选）；未设置时从所取配置的
 proxy-providers 段自动提取订阅 URL，聚合 subscription-userinfo
@@ -116,26 +117,28 @@ async def _fetch_traffic_snapshot(env, request_url: str) -> dict:
 
 # ---- 进程内缓存（时长来自 env 配置） ----
 
-_config_cache: dict[str, tuple[float, str]] = {}
+_config_cache: dict[tuple[str, bool], tuple[float, str]] = {}
 _traffic_cache: dict[tuple, tuple[float, dict]] = {}
 
 
-async def _fetch_config(env, request_url: str, platform: str) -> str | None:
-    """从 ASSETS 静态资源读取平台配置（路径 /<platform>.yaml，随部署原子更新）。"""
+async def _fetch_config(env, request_url: str, platform: str, anchors: bool = False) -> str | None:
+    """按平台和版本从 ASSETS 读取配置，缓存按版本隔离。"""
     cache_ttl = _env_int(env, "CONFIG_CACHE_TTL_S")
     now = time.time()
-    cached = _config_cache.get(platform)
+    cache_key = (platform, anchors)
+    cached = _config_cache.get(cache_key)
     if cached and now < cached[0]:
         return cached[1]
     from urllib.parse import urlparse
 
     u = urlparse(request_url)
-    asset_url = f"{u.scheme}://{u.netloc}/{platform}.yaml"
+    suffix = ".anchor.yaml" if anchors else ".yaml"
+    asset_url = f"{u.scheme}://{u.netloc}/{platform}{suffix}"
     resp = await env.ASSETS.fetch(asset_url)
     if not resp.ok:
         return None
     body = await resp.text()
-    _config_cache[platform] = (now + cache_ttl, body)
+    _config_cache[cache_key] = (now + cache_ttl, body)
     return body
 
 
@@ -182,6 +185,7 @@ async def _handle(request, env):
     segments = [s for s in url.path.split("/") if s]
     query = dict(p.split("=", 1) for p in url.query.split("&") if "=" in p)
     debug = query.get("debug") == "1"
+    anchors = query.get("anchors") == "1"
 
     if request.method != "GET":
         return Response("Method Not Allowed", status=405)
@@ -196,13 +200,14 @@ async def _handle(request, env):
             400,
         )
 
-    body = await _fetch_config(env, request.url, platform)
+    asset_name = f"{platform}{'.anchor' if anchors else ''}.yaml"
+    body = await _fetch_config(env, request.url, platform, anchors)
     if body is None:
         return _json_response(
             {
                 "error": "PlatformNotFound",
                 "platform": platform,
-                "message": f"静态资源 /{platform}.yaml 不存在（尚未生成或部署）",
+                "message": f"静态资源 /{asset_name} 不存在（尚未生成或部署）",
             },
             404,
         )
@@ -246,7 +251,7 @@ async def _handle(request, env):
             remaining_str = f"0 B（已超用 {format_bytes(-remaining)}）"
         return _json_response({
             "platform": platform,
-            "assetPath": f"/{platform}.yaml",
+            "assetPath": f"/{asset_name}",
             "subscriptionSources": sources,
             "trafficInfo": {
                 "used": format_bytes(used),
@@ -270,7 +275,7 @@ async def _handle(request, env):
     headers = {
         "Content-Type": "text/yaml; charset=utf-8",
         "Access-Control-Allow-Origin": "*",
-        "Content-Disposition": f"attachment; filename=clash-{platform}.yaml",
+        "Content-Disposition": f"attachment; filename=clash-{asset_name}",
         "Profile-Update-Interval": str(_env_int(env, "PROFILE_UPDATE_INTERVAL_HOURS")),
     }
     info_header = _subscription_userinfo_header(traffic)

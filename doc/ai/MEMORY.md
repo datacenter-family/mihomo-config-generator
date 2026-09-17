@@ -26,10 +26,12 @@
 | 09-16 | 新增 qualities/regions matcher；订阅节点按“质量→地区”生成 AUTO fallback 组树，MANUAL 保留全手动选择 |
 | 09-16 | AI、STREAM、DRIVE、DEV、SEARCH、VOICE、FINANCE、TIKTOK、TOR、GENERAL 统一动态结构；STREAM/TIKTOK 用 `filter-append` 扩展 HI |
 | 09-16 | 生成性能修复：provider 查询和 matcher 组树编译提升到平台循环外；节点在每个 matcher 维度只分类一次 |
+| 09-16 | 锚点压缩：渲染后自动收敛 proxy-groups 重复长正则（787 KB → 407 KB，-48.3%）；解析对拍不一致即中止；五平台内核 `-t` 通过 |
+| 09-17 | 传输压缩上线：CF Compression Rule（Media Type=text）使线上订阅响应 496 KB → 27.6 KB（-94%）；无解压能力的客户端自动回退原文 |
 
 ## 当前状态快照
 
-- **生成**：`scripts/mihomo-gen generate`（默认全平台，`-p` 指定集合，`--skip-provider-check` 离线）→ `output/<platform>.yaml` + `traffic.json`；`validate` / `list` 子命令。
+- **生成**：`scripts/mihomo-gen generate`（默认全平台，`-p` 指定集合，`--skip-provider-check` 离线）→ 每平台的原始 `output/<platform>.yaml`、锚点 `output/<platform>.anchor.yaml`，以及 `traffic.json`；`validate` / `list` 子命令。渲染后经 yaml_anchors 设置锚点（见关键约定），两版解析对拍、校验后分别通过临时文件原子替换。
 - **配置体系**：settings.yaml 入口包含 template、matchers、data、data_merge、output、user_agents。`matchers` 当前注册 `config/matcher/qualities.yaml` 与 `regions.yaml`；数据文件全部纯 YAML（不渲染）。
 - **优先级链**：平台 > group = provider > 模板。平台覆盖写 platform.yaml 平台段（深合并进 clash-config）；组字段经模板 `group_overrides` 钩子——静态值 `type: select` 或条件开关 `auto-select: true`（android 在用：url-test 组 → select，其余不动）。
 - **数据键名**：`proxy-groups`/`rule-providers`/`proxy-providers`/`rules` 复数，与 mihomo 输出段名一致（proxy-groups 为正确键名，勿改单数）。
@@ -42,9 +44,9 @@
 - **业务扩展**：`overrides.<bucket>.filter-append` 与该桶原 `regexp` 使用 OR 合并，只作用于当前业务临时 matcher。STREAM 和 TIKTOK 扩展 high：业务标签、全局高质量标签任一命中即可进入 HI；有效 HI 也用于默认 LOW 桶排除，STD 可与 HI 重叠。
 - **provider**：全部在 config/data/proxy_provider.yaml（liangxinyun 需 clash-verge UA 头、riolu 有 proxy-name 16 条正则）；kuliyun 订阅已死（空响应，自动排除）。
 - **部署**：workflow 单任务（生成 → sync_worker.sh → wrangler deploy），定时每天 6:00 北京时间；secrets 仅 CLOUDFLARE_API_TOKEN。
-- **worker**：入口类 + 静态资源 + workers SDK；流量实时优先、traffic.json 兜底（含 summary 整体兜底）；debug=1 透出详情与 traceback。
+- **worker**：入口类 + 静态资源 + workers SDK；默认返回原始版，`?anchors=1` 返回锚点版，两版独立缓存；流量实时优先、traffic.json 兜底（含 summary 整体兜底）；debug=1 透出详情与 traceback。
 - **敏感信息**：订阅 token（config/data/proxy_provider.yaml）、mihomo secret（模板默认值）——私有仓库前提；旧 GIST_TOKEN 在 git 历史中，需吊销。
-- **测试**：冒烟测试 tests/worker_smoke/（桩模拟运行时全流程）；`tests/test_dynamic_groups.py` 覆盖 flatten 默认/关闭、重叠质量、类型校验；generator 侧用 generate+validate 检查输出。此前一次真实全平台测试读取 liangxinyun 57 + riolu 47 个节点，provider 探测 1 次、动态编译 1 次，五个平台均通过校验；节点数和组数随订阅变化。
+- **测试**：冒烟测试 tests/worker_smoke/（桩模拟运行时全流程）；`tests/test_dynamic_groups.py` 覆盖 flatten 默认/关闭、重叠质量、类型校验；`tests/test_yaml_anchors.py` 覆盖锚点复用范围、已有锚点名避让、短值不处理；generator 侧用 generate+validate 检查输出。此前一次真实全平台测试读取 liangxinyun 57 + riolu 47 个节点，provider 探测 1 次、动态编译 1 次，五个平台均通过校验；节点数和组数随订阅变化。锚点版真实订阅五平台 787,127 → 406,600 字节，Mihomo 内核 `-t` 全部通过。
 
 ## 关键约定（速查）
 
@@ -53,6 +55,7 @@
 - `filter-append` 是 OR 追加，不是字符串前后顺序，也不是 AND；质量与地区两个 matcher 维度之间才是 AND。
 - 性能约束：不要把 provider 探测或 `compile_dynamic_groups` 放回平台循环；同一维度先为每个节点分类一次并分桶，禁止按每个桶重复调用 `_classify()`。
 - `generated-group` 只声明业务需要覆盖的字段，其他 Mihomo 字段继续由唯一模板提供默认值；`x-dynamic-proxies` 不得出现在最终输出。
+- 锚点版单遍处理 proxy-groups 中 ≥80 字符的 filter/exclude-filter 标量：首现即加 `&mihomo_regex_N`，后续相同文本用别名；未被引用的锚点保留。锚点名自动避开已有 N；优化前后解析结果对拍不一致即中止生成（见 yaml_anchors.py）。
 - 新平台差异三步走：platform.yaml 平台段加键 → 模板写表达式（带 default）→ 代码不动。
 - 整块默认内容（带注释）用 `{% if %}…{% else %}…{% endif %}`；**else 绑定最近的未闭合块**——两层 if 想 else 属外层，先关内层或合并成 `{% if a is defined and a %}` 单层。
 - StrictUndefined：模板变量不存在即报错；**条件里的缺键必须 `is defined` 守卫**（裸真值判断 `{% if d['x'] %}` 也抛错）；嵌套取键先 `{% set x = clash_config['某键'] | default({}) %}` 再取子键。

@@ -32,11 +32,17 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Run generator tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
       - name: Generate platform configs
         run: python main.py generate
 
       - name: Sync core and assets to worker
         run: sh scripts/sync_worker.sh
+
+      - name: Run Worker smoke test
+        run: python tests/worker_smoke/smoke.py
 
       - name: Install worker dependencies
         working-directory: cloudflare/worker/cf-clash-config

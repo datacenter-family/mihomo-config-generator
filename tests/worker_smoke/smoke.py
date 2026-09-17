@@ -8,22 +8,34 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "cloudflare/worker/
 import entry
 
 CONFIG = (Path(__file__).parent.parent.parent / "cloudflare/worker/cf-clash-config/assets/macos.yaml").read_text()
+CONFIG_ANCHOR = "# 锚点版测试文件\n" + CONFIG
 
 class FakeRequest:
     url = "https://clash-config.zxce.org/macos/"
     method = "GET"
     path = "/macos/"
 
+class FakeRequestAnchors:
+    url = "https://clash-config.zxce.org/macos/?anchors=1"
+    method = "GET"
+
+class FakeRequestAnchorsDebug:
+    url = "https://clash-config.zxce.org/macos/?debug=1&anchors=1"
+    method = "GET"
+
 class FakeEnv:
     def __init__(self, d):
         self._d = d
+        self.requested_assets = []
         self.ASSETS = types.SimpleNamespace()
         self.ASSETS.fetch = self._assets_fetch
     async def _assets_fetch(self, url):
+        self.requested_assets.append(url)
         class R:
             ok = True
             status = 200
-            async def text(self): return CONFIG
+            async def text(self):
+                return CONFIG_ANCHOR if url.endswith("/macos.anchor.yaml") else CONFIG
         return R()
     def __getattr__(self, name):
         if name in self._d:
@@ -54,6 +66,26 @@ assert "Subscription-Userinfo" in resp.headers
 assert "upload=200" in resp.headers["Subscription-Userinfo"]  # 100+100
 assert "total=2000" in resp.headers["Subscription-Userinfo"]  # 1000+1000
 assert "expire=1700000000" in resp.headers["Subscription-Userinfo"]
+assert any(url.endswith("/macos.yaml") for url in env.requested_assets)
+anchor_resp = asyncio.run(worker.fetch(FakeRequestAnchors()))
+assert anchor_resp.status == 200
+assert anchor_resp.body == CONFIG_ANCHOR
+assert anchor_resp.headers["Content-Disposition"].endswith("clash-macos.anchor.yaml")
+assert any(url.endswith("/macos.anchor.yaml") for url in env.requested_assets)
+debug_resp = asyncio.run(worker.fetch(FakeRequestAnchorsDebug()))
+assert '"assetPath": "/macos.anchor.yaml"' in debug_resp.body
+class FakeEnvNoAnchor(FakeEnv):
+    async def _assets_fetch(self, url):
+        if url.endswith("/linux.anchor.yaml"):
+            return types.SimpleNamespace(ok=False)
+        return await super()._assets_fetch(url)
+
+missing_worker = entry.Default()
+missing_worker._env = FakeEnvNoAnchor(env._d)
+missing_request = types.SimpleNamespace(url="https://clash-config.zxce.org/linux/?anchors=1", method="GET")
+missing_resp = asyncio.run(missing_worker.fetch(missing_request))
+assert missing_resp.status == 404
+assert "/linux.anchor.yaml" in missing_resp.body
 print("✓ 冒烟测试全部通过（配置返回 + 流量汇总头）")
 
 # ---- 异常路径验证 ----
