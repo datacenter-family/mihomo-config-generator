@@ -2,12 +2,12 @@ proxy-groups:
   - name: "🎵 TIKTOK · TikTok服务"
     type: select
     proxies:
-      - "· TIKTOK · AUTO · 自动"
-      - "· TIKTOK · MANUAL · 手动"
+      - "· TIKTOK · AUTO · 自动 🔄"
+      - "· TIKTOK · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· TIKTOK · AUTO · 自动"
+  - name: "· TIKTOK · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -37,7 +37,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· TIKTOK · MANUAL · 手动"
+  - name: "· TIKTOK · MANUAL · 手动 ✋"
     type: select
 
 

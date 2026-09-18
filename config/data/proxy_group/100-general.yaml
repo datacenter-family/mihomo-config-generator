@@ -2,12 +2,12 @@ proxy-groups:
   - name: "🧭 GENERAL · 通用代理服务"
     type: select
     proxies:
-      - "· GENERAL · AUTO · 自动"
-      - "· GENERAL · MANUAL · 手动"
+      - "· GENERAL · AUTO · 自动 🔄"
+      - "· GENERAL · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· GENERAL · AUTO · 自动"
+  - name: "· GENERAL · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -34,7 +34,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· GENERAL · MANUAL · 手动"
+  - name: "· GENERAL · MANUAL · 手动 ✋"
     type: select
 
 

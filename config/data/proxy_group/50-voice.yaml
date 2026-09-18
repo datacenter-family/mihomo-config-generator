@@ -2,12 +2,12 @@ proxy-groups:
   - name: "📞 VOICE · Google语音服务"
     type: select
     proxies:
-      - "· VOICE · AUTO · 自动"
-      - "· VOICE · MANUAL · 手动"
+      - "· VOICE · AUTO · 自动 🔄"
+      - "· VOICE · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· VOICE · AUTO · 自动"
+  - name: "· VOICE · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -35,7 +35,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· VOICE · MANUAL · 手动"
+  - name: "· VOICE · MANUAL · 手动 ✋"
     type: select
 
 rule-providers:

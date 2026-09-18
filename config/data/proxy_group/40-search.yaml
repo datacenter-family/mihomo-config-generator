@@ -2,12 +2,12 @@ proxy-groups:
   - name: "🔎 SEARCH · 搜索服务"
     type: select
     proxies:
-      - "· SEARCH · AUTO · 自动"
-      - "· SEARCH · MANUAL · 手动"
+      - "· SEARCH · AUTO · 自动 🔄"
+      - "· SEARCH · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· SEARCH · AUTO · 自动"
+  - name: "· SEARCH · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -34,7 +34,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· SEARCH · MANUAL · 手动"
+  - name: "· SEARCH · MANUAL · 手动 ✋"
     type: select
 
 

@@ -37,13 +37,13 @@ proxy-groups:
   - name: "🤖 AI · 人工智能"
     type: select
     proxies:
-      - "· AI · AUTO · 自动"
-      - "· AI · MANUAL · 手动"
+      - "· AI · AUTO · 自动 🔄"
+      - "· AI · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
 
-  - name: "· AI · AUTO · 自动"
+  - name: "· AI · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -72,7 +72,7 @@ proxy-groups:
             type: url-test
             hidden: true
 
-  - name: "· AI · MANUAL · 手动"
+  - name: "· AI · MANUAL · 手动 ✋"
     type: select
 ```
 

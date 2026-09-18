@@ -2,12 +2,12 @@ proxy-groups:
   - name: "🎬 STREAM · 流媒体服务"
     type: select
     proxies:
-      - "· STREAM · AUTO · 自动"
-      - "· STREAM · MANUAL · 手动"
+      - "· STREAM · AUTO · 自动 🔄"
+      - "· STREAM · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· STREAM · AUTO · 自动"
+  - name: "· STREAM · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -37,7 +37,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· STREAM · MANUAL · 手动"
+  - name: "· STREAM · MANUAL · 手动 ✋"
     type: select
 
 rule-providers:

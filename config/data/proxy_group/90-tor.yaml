@@ -2,12 +2,12 @@ proxy-groups:
   - name: "🧅 TOR · Tor服务"
     type: select
     proxies:
-      - "· TOR · AUTO · 自动"
-      - "· TOR · MANUAL · 手动"
+      - "· TOR · AUTO · 自动 🔄"
+      - "· TOR · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· TOR · AUTO · 自动"
+  - name: "· TOR · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -34,7 +34,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· TOR · MANUAL · 手动"
+  - name: "· TOR · MANUAL · 手动 ✋"
     type: select
 
 

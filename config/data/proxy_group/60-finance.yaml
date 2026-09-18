@@ -2,12 +2,12 @@ proxy-groups:
   - name: "💹 FINANCE · 金融服务"
     type: select
     proxies:
-      - "· FINANCE · AUTO · 自动"
-      - "· FINANCE · MANUAL · 手动"
+      - "· FINANCE · AUTO · 自动 🔄"
+      - "· FINANCE · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· FINANCE · AUTO · 自动"
+  - name: "· FINANCE · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -34,7 +34,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· FINANCE · MANUAL · 手动"
+  - name: "· FINANCE · MANUAL · 手动 ✋"
     type: select
 
 

@@ -2,12 +2,12 @@ proxy-groups:
   - name: "💻 DEV · 开发服务"
     type: select
     proxies:
-      - "· DEV · AUTO · 自动"
-      - "· DEV · MANUAL · 手动"
+      - "· DEV · AUTO · 自动 🔄"
+      - "· DEV · MANUAL · 手动 ✋"
     include-all: false
     include-all-providers: false
     include-all-proxies: false
-  - name: "· DEV · AUTO · 自动"
+  - name: "· DEV · AUTO · 自动 🔄"
     type: fallback
     hidden: true
     interval: 5
@@ -34,7 +34,7 @@ proxy-groups:
           generated-group:
             type: url-test
             hidden: true
-  - name: "· DEV · MANUAL · 手动"
+  - name: "· DEV · MANUAL · 手动 ✋"
     type: select
 
 
