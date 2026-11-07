@@ -70,6 +70,8 @@ matchers:
 
 设置 `flatten: false` 时恢复质量 fallback → 地区 url-test 的嵌套结构。扁平模式不会输出中间质量组，因此质量维度的 `generated-group` 仅在嵌套模式生效。VOICE 在地区维度设置 `include: [us, ca]`，只限制 AUTO；MANUAL 仍可选择全部节点。
 
+节点清单完整时，如果某个 AUTO 没有任何匹配叶组，并且它明确关闭了全部 `include-all*` 来源，生成器会删除该空 AUTO，同时清理业务主组对它的引用；MANUAL 仍然保留。任一保留 provider 探测失败或使用 `--skip-provider-check` 时，节点发现不完整，AUTO 临时通过显式 `use` 直接引用全部保留的 provider，不能因未知而删除；下次探测成功后自动恢复质量和地区叶组。此降级方式也避免展开全部匹配矩阵导致配置暴涨。最终输出校验会拒绝缺少 `proxies`、`use` 和 `include-all*` 来源的策略组。
+
 质量与地区 matcher 均允许多重命中：节点进入所有命中的非默认分类。例如 `香港 IEPL BGP` 同时进入 HI/HK 与 STD/HK。`order` 只决定组的输出顺序。质量 matcher 的 LOW 使用 `default: true` 接收未命中质量标签的节点；地区 matcher 没有默认桶，未识别地区的节点不进入 AUTO 的地区组，但仍可从 MANUAL 选择。父级 fallback 只引用子组，叶级 url-test 通过所有 provider 的节点过滤结果测速。
 
 非默认叶组不为同维度的其他分类去重；只有存在默认桶时，其 `exclude-filter` 才排除全部非默认正则。默认桶自身的 `regexp` 不参与分类，作为未命中时的兜底。生成期和最终 Mihomo 过滤器都允许重叠；没有默认桶的维度允许节点不归属任何分类。

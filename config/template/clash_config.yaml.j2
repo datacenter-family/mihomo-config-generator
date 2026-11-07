@@ -363,14 +363,6 @@ tcp-concurrent: {{ clash_config['tcp-concurrent'] | default(true) | tojson }}
 # - off: 不匹配进程（路由器推荐）。
 find-process-mode: {{ clash_config['find-process-mode'] | default('strict') | tojson }}
 
-# global-client-fingerprint: 全局 TLS 指纹。
-# 取值:
-# - chrome/firefox/safari/ios: 模拟浏览器/系统。
-# - random: 每次随机。
-# - none: 不伪装。
-# - "": 不设置（默认）。
-# 场景: 某些站点需要浏览器指纹。
-global-client-fingerprint: {{ clash_config['global-client-fingerprint'] | default('random') | tojson }}
 # global-ua: 全局 User-Agent。
 # 取值: 任意字符串。
 # 场景: 某些站点基于 UA 判断。

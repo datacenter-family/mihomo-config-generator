@@ -114,6 +114,14 @@ def validate_output(doc: dict, where: str) -> list[str]:
     for g in groups:
         if not isinstance(g, dict):
             continue
+        has_sources = bool(g.get("proxies") or g.get("use")) or any(
+            g.get(key, False)
+            for key in ("include-all", "include-all-providers", "include-all-proxies")
+        )
+        if not has_sources:
+            errors.append(
+                f"{where}: 组 {g.get('name')!r} 缺少可用的 proxies/use/include-all 来源"
+            )
         for ref in g.get("proxies") or []:
             if ref not in group_name_set and ref not in SPECIAL_RULE_TARGETS:
                 errors.append(f"{where}: 组 {g.get('name')!r} 引用了不存在的组/节点: {ref}")

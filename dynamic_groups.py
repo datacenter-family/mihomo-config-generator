@@ -101,11 +101,16 @@ def _effective_catalog(dimension: dict, matchers: dict[str, dict]) -> dict:
 
 
 def compile_dynamic_groups(
-    groups: list[dict], matchers: dict[str, dict], node_names: list[str]
+    groups: list[dict],
+    matchers: dict[str, dict],
+    node_names: list[str],
+    discovery_complete: bool = True,
+    fallback_providers: list[str] | None = None,
 ) -> list[dict]:
-    """编译 x-dynamic-proxies；源数据不变，最终配置不保留扩展字段。"""
+    """编译动态组；节点发现不完整时让 AUTO 直接使用全部 provider。"""
     compiled: list[dict] = []
     all_names = {group.get("name") for group in groups}
+    empty_dynamic_groups: set[str] = set()
 
     for source_group in groups:
         parent = copy.deepcopy(source_group)
@@ -129,6 +134,13 @@ def compile_dynamic_groups(
                         f"代理组 {parent.get('name')!r} 的 matcher {dimension['matcher']} "
                         f"包含不存在的分类 {sorted(unknown)}"
                     )
+
+        if not discovery_complete:
+            # 无法取得完整节点清单时，不能判断哪些质量/地区组合真实存在。
+            # AUTO 临时直接接入全部 provider，避免误删，也避免展开全部匹配矩阵
+            # 造成配置体积和解析耗时暴涨。下次探测成功会恢复精确动态分组。
+            parent["use"] = list(fallback_providers or [])
+            continue
 
         def build(level: int, candidates: list[str], context: dict, predicates: list[str]) -> list[dict]:
             dimension = dimensions[level]
@@ -198,8 +210,29 @@ def compile_dynamic_groups(
             emitted = generated
             references = [group["name"] for group in generated if group["x-level"] == 0]
         parent["proxies"] = [*(parent.get("proxies") or []), *references]
+        # 动态筛选可能暂时没有任何匹配节点（例如 VOICE 仅接受美加节点）。
+        # 当该组也明确关闭全部自动收集来源时，保留它会生成 Mihomo 不接受的
+        # 空策略组。删除空组，并在全部组编译完成后清理对它的引用。
+        has_sources = bool(parent.get("proxies") or parent.get("use")) or any(
+            parent.get(key, True)
+            for key in ("include-all", "include-all-providers", "include-all-proxies")
+        )
+        if not has_sources:
+            empty_dynamic_groups.add(parent.get("name"))
         for group in emitted:
             group.pop("x-level", None)
         compiled.extend(emitted)
+
+    if empty_dynamic_groups:
+        compiled = [
+            group for group in compiled
+            if group.get("name") not in empty_dynamic_groups
+        ]
+        for group in compiled:
+            if "proxies" in group:
+                group["proxies"] = [
+                    name for name in (group.get("proxies") or [])
+                    if name not in empty_dynamic_groups
+                ]
 
     return compiled

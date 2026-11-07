@@ -43,6 +43,7 @@ def prepare_runtime(
     prepared = copy.deepcopy(dynamic)
     providers = prepared.get("proxy-providers", {})
     node_names: list[str] = []
+    discovery_complete = False
     if check_provider_urls:
         results = provider_results
         if results is None:
@@ -52,6 +53,11 @@ def prepare_runtime(
                 providers.pop(name, None)
             if res.ok:
                 node_names.extend(res.node_names)
+        # 任一保留 provider 发生网络异常时，当前节点清单只是部分结果，不能据此
+        # 删除分类。此时 AUTO 显式 use 全部保留 provider，等待下次成功探测。
+        discovery_complete = all(
+            name in results and results[name].ok for name in providers
+        )
         traffic_comment = build_traffic_comment(results)
         traffic_snapshot = build_snapshot(results)
     else:
@@ -66,7 +72,11 @@ def prepare_runtime(
             raise LoadError(f"matcher 文件 {matcher_path} 缺少根节点 {matcher_name!r}")
         matchers[matcher_name] = catalog
     prepared["proxy-groups"] = compile_dynamic_groups(
-        prepared.get("proxy-groups", []), matchers, node_names
+        prepared.get("proxy-groups", []),
+        matchers,
+        node_names,
+        discovery_complete=discovery_complete,
+        fallback_providers=list(providers),
     )
     return {
         "dynamic": prepared,
