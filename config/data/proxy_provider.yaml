@@ -1,16 +1,19 @@
 proxy-providers:
   liangxinyun:
     type: http
-    url: https://liangxin.xyz/api/v1/liangxin?OwO=0ca9f9afc98d30d224baf305dab5aa46
+    url: https://7777699.xyz/api/v1/owo?OwO=5f090dd365fcbe84ecbb013dad89e19a
     path: ./proxies/liangxinyun.yaml
     header:
       User-Agent:
         - "clash-verge/v2.0.0"
     override:
       additional-suffix: ' | liangxinyun'
-  riolu:
+  chuixueyun:
     type: http
-    url: https://subscription.riolu.link/RioLU/system/api/v1/client/subscribe?token=fe007ee75543c8512b15a615f2756fc8
-    path: ./proxies/riolu.yaml
+    url: https://xn--9kqs1lo79d.cc/api/v1/chuixue?token=bd70a8fc38321cc950b375ece7594af6
+    path: ./proxies/chuixueyun.yaml
+    header:
+      User-Agent:
+        - "clash-verge/v2.0.0"
     override:
-      additional-suffix: ' | riolu'
+      additional-suffix: ' | chuixueyun'
