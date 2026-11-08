@@ -81,6 +81,10 @@ def validate_output(doc: dict, where: str) -> list[str]:
     providers = doc.get("rule-providers") or {}
     sub_rules = doc.get("sub-rules") or {}
     group_name_set = set(names)
+    proxy_name_set = {
+        proxy.get("name") for proxy in (doc.get("proxies") or [])
+        if isinstance(proxy, dict) and proxy.get("name")
+    }
     rules_to_validate = [("rules", rule) for rule in (doc.get("rules") or [])]
     for sub_rule_name, sub_rule_items in sub_rules.items():
         rules_to_validate.extend(
@@ -123,7 +127,11 @@ def validate_output(doc: dict, where: str) -> list[str]:
                 f"{where}: 组 {g.get('name')!r} 缺少可用的 proxies/use/include-all 来源"
             )
         for ref in g.get("proxies") or []:
-            if ref not in group_name_set and ref not in SPECIAL_RULE_TARGETS:
+            if (
+                ref not in group_name_set
+                and ref not in proxy_name_set
+                and ref not in SPECIAL_RULE_TARGETS
+            ):
                 errors.append(f"{where}: 组 {g.get('name')!r} 引用了不存在的组/节点: {ref}")
 
     return errors

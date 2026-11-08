@@ -1298,7 +1298,7 @@ proxy-providers:
 {% endif %}
 {% endif %}
 {% endfor %}
-proxies: {{ clash_config.proxies | default([]) | tojson }}
+proxies: {{ clash_config.proxies | default([]) | yaml_inline }}
 
 # =========================
 # proxy-groups: 策略组

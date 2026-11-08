@@ -3,6 +3,29 @@ windows:
 linux:
 
 macos:
+  # 仅写入 macOS 配置的本机出口；其他平台不会看到这些节点、组和规则。
+  local:
+    proxies:
+      - name: "🏢 EASYCONNECT"
+        type: socks5
+        server: 127.0.0.1
+        port: 1080
+        udp: false
+    proxy-groups:
+      - name: "🏢 CORP · 公司内网"
+        type: select
+        proxies:
+          - "🏢 EASYCONNECT"
+          - DIRECT
+        include-all: false
+        include-all-providers: false
+        include-all-proxies: false
+    # 平台局部规则会插入公共业务规则之前，顺序即匹配优先级。
+    rules:
+      - "DOMAIN,vpn.aspirecn.com,DIRECT"
+      - "DOMAIN-KEYWORD,aspirecn,🏢 CORP · 公司内网"
+      # 后续公司 IP 规则加在这里，并保留 no-resolve，例如：
+      # - "IP-CIDR,10.20.0.0/16,🏢 CORP · 公司内网,no-resolve"
 
 android:
   proxy-groups:

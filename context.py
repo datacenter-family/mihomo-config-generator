@@ -106,6 +106,16 @@ def build_context(
         if isinstance(item, dict):
             clash_config = deep_merge(clash_config, item)
 
+    # local 是平台专属的输出增量：本机代理节点、策略组和前置规则。
+    # 典型用途是只存在于某个平台的本地 SOCKS/VPN，不能泄漏到其他平台配置。
+    local = clash_config.pop("local", {}) or {}
+    if not isinstance(local, dict):
+        raise LoadError(f"平台 {platform} 的 local 必须为映射")
+    for section in ("proxies", "proxy-groups", "rules"):
+        value = local.get(section, [])
+        if not isinstance(value, list):
+            raise LoadError(f"平台 {platform} 的 local.{section} 必须为列表")
+
     runtime = prepared_runtime
     if runtime is None:
         runtime = prepare_runtime(
@@ -113,6 +123,19 @@ def build_context(
         )
     dynamic = copy.deepcopy(runtime["dynamic"])
     providers = dynamic.get("proxy-providers", {})
+
+    clash_config["proxies"] = [
+        *(clash_config.get("proxies") or []),
+        *(copy.deepcopy(local.get("proxies") or [])),
+    ]
+    dynamic["proxy-groups"] = [
+        *(dynamic.get("proxy-groups") or []),
+        *(copy.deepcopy(local.get("proxy-groups") or [])),
+    ]
+    dynamic["rules"] = [
+        *(copy.deepcopy(local.get("rules") or [])),
+        *(dynamic.get("rules") or []),
+    ]
 
     # strip_emoji：平台段可写 strip_emoji: true（代码通用机制）
     if clash_config.get("strip_emoji"):
