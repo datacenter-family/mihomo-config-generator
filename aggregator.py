@@ -110,7 +110,8 @@ def validate_output(doc: dict, where: str) -> list[str]:
                 errors.append(f"{where}: 规则引用了不存在的 rule-provider: {parts[1]}")
             target = parts[2]
         else:
-            target = parts[-1]
+            # IP-CIDR/IP-CIDR6 等规则允许在策略目标后追加 no-resolve。
+            target = parts[-2] if parts[-1].lower() == "no-resolve" else parts[-1]
         if target not in group_name_set and target not in SPECIAL_RULE_TARGETS:
             errors.append(f"{where}: 规则目标不存在（无此组名/特殊目标）: {target} <- {rule}")
 

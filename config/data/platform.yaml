@@ -1,4 +1,41 @@
 windows:
+  # 仅 Windows 使用的公司侧家庭远程开发入口。详见 remote-work-env 仓库。
+  proxies:
+    - name: "🏠 家庭 · Trojan"
+      type: trojan
+      server: edge.datacenter.family
+      port: 443
+      password: 24cb2503d821784cca7718464a04009f72432b1c3dc4cc8b
+      sni: www.baidu.com
+      skip-cert-verify: false
+      fingerprint: 1695921D232A3375EF6C2EC54029D472E31C0BFE361CF3F5E533AE405ED3A533
+      udp: true
+    - name: "🏠 家庭 · VLESS"
+      type: vless
+      server: edge.datacenter.family
+      port: 39443
+      uuid: b1765f87b347f108eea89b68d431f15d
+      tls: true
+      servername: edge.datacenter.family
+      skip-cert-verify: false
+      fingerprint: 1695921D232A3375EF6C2EC54029D472E31C0BFE361CF3F5E533AE405ED3A533
+      udp: true
+  local:
+    proxy-groups:
+      - name: "🏠 家庭 · AspireCN"
+        type: fallback
+        proxies:
+          - "🏠 家庭 · Trojan"
+          - "🏠 家庭 · VLESS"
+        url: https://www.example.com/
+        expected-status: 200
+        interval: 30
+        include-all: false
+        include-all-providers: false
+        include-all-proxies: false
+    rules:
+      - "DOMAIN-SUFFIX,home.arpa,🏠 家庭 · AspireCN"
+      - "IP-CIDR,172.30.252.0/24,🏠 家庭 · AspireCN,no-resolve"
 
 linux:
 

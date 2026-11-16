@@ -53,8 +53,35 @@ class PlatformLocalTest(unittest.TestCase):
         ).render(settings=context)
         doc = yaml.safe_load(rendered)
 
-        self.assertEqual(doc["proxies"][0]["name"], "🏢 EASYCONNECT")
+        self.assertIn("🏢 EASYCONNECT", {
+            proxy["name"] for proxy in doc["proxies"]
+        })
         self.assertEqual(validate_output(doc, "macos.yaml"), [])
+
+    def test_aspirecn_home_is_only_in_windows_context(self):
+        contexts = {
+            platform: build_context(platform, check_provider_urls=False)["settings"]
+            for platform in ("windows", "linux", "macos", "android", "ios")
+        }
+        for platform, settings in contexts.items():
+            proxy_names = {
+                proxy["name"]
+                for proxy in settings["clash-config"].get("proxies", [])
+            }
+            group_names = {group["name"] for group in settings["proxy-groups"]}
+            has_home = platform == "windows"
+            self.assertEqual("🏠 家庭 · Trojan" in proxy_names, has_home)
+            self.assertEqual("🏠 家庭 · VLESS" in proxy_names, has_home)
+            self.assertEqual("🏠 家庭 · AspireCN" in group_names, has_home)
+            self.assertEqual(
+                "DOMAIN-SUFFIX,home.arpa,🏠 家庭 · AspireCN" in settings["rules"],
+                has_home,
+            )
+
+        rendered = template_env().get_template(
+            "config/template/clash_config.yaml.j2"
+        ).render(settings=contexts["windows"])
+        self.assertEqual(validate_output(yaml.safe_load(rendered), "windows.yaml"), [])
 
 
 if __name__ == "__main__":
