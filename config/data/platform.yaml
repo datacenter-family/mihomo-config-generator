@@ -36,6 +36,7 @@ windows:
     rules:
       - "DOMAIN-SUFFIX,home.arpa,🏠 家庭 · AspireCN"
       - "IP-CIDR,172.30.252.0/24,🏠 家庭 · AspireCN,no-resolve"
+      - "IP-CIDR,172.30.251.0/24,🏠 家庭 · AspireCN"
 
 linux:
 
